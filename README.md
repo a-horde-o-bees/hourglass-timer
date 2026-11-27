@@ -74,7 +74,7 @@ A single static page with no build step and no dependencies at runtime.
 | Path | Purpose |
 |---|---|
 | `public/index.html` | The whole app: page, styles and script |
-| `public/sw.js` | Offline support: the app is cached and served cache-first, refreshed in the background |
+| `public/sw.js` | Offline support. Opening the app asks the network first, so a deploy shows on the next launch; the saved copy answers when the network fails or takes over three seconds |
 | `public/manifest.webmanifest` | Lets the app be installed to a home screen |
 | `public/privacy.html` | The privacy policy |
 | `public/fonts/` | The typefaces, served with the app (SIL Open Font License, see `fonts/OFL.txt`) |
