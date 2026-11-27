@@ -1,6 +1,6 @@
 # Hourglass Timer
 
-A timer you can watch run out. The seconds fall as sand through an hourglass, and the minutes and hours are boxes round it, crossed off as they pass. It is a sibling of [Time Alive](https://github.com/a-horde-o-bees/time-alive) and draws its picture by the same rules.
+A timer you can watch run out. The seconds fall as sand through an hourglass, and the minutes and hours are boxes round it, emptied as they pass. It is a sibling of [Time Alive](https://github.com/a-horde-o-bees/time-alive) and draws its picture by the same rules.
 
 This is the first version: a web app that times while its screen is on. It is not deployed anywhere yet.
 
@@ -8,7 +8,7 @@ This is the first version: a web app that times while its screen is on. It is no
 
 - **The time** is at the top, centred over the picture, as hours, minutes and seconds.
 - **The glass** is the seconds of the minute in progress. A square of sand falls each second, and the glass turns over when the minute ends.
-- **The rings** are minutes and, when the timer is an hour or longer, hours. A box is crossed off as its minute or hour passes; the one in progress is in the now colour.
+- **The rings** are minutes and, when the timer is an hour or longer, hours. A countdown's boxes start full and drain as their minute or hour passes; counting up, they start empty and fill. The one in progress is in the now colour.
 
 ## Using it
 
@@ -18,7 +18,7 @@ When the time runs out the digits turn to the now colour, a sound plays and the 
 
 Saved times are bubbles in one row; swipe it sideways for the rest. They are always in order of length. The last bubble is Edit: the bubbles then wrap so all can be seen, each gets an × to remove it, and + Add opens the number pad to type a new one.
 
-Settings are in the ⋯ menu, in this order: appearance (Auto, Light or Dark), colour (the now colour, one of eight), shapes, count up, sound, typeface, motion, and Reset to Defaults. Reset to Defaults returns every setting to a fresh install's; the saved times and the time loaded are kept.
+Settings are in the ⋯ menu, in this order: timer (Countdown or Count-up), appearance (Auto, Light or Dark), colour (the now colour, one of eight), sound, typeface, motion, and Reset to Defaults. Reset to Defaults returns every setting to a fresh install's; the saved times and the time loaded are kept.
 
 ## Design notes
 
@@ -32,7 +32,7 @@ Settings are in the ⋯ menu, in this order: appearance (Auto, Light or Dark), c
 
 **The odd parts go first, as the digits do.** A timer of 01:30:20 counts off its 20 seconds, then its 30 minutes, then its hour. A ring holds the unit in progress and the whole ones still to come, so that timer shows two hour boxes: the part hour under way and one full hour. A part unit is drawn as an ordinary one already under way: the twenty odd seconds are a sixty-second glass with twenty left in the top.
 
-**Counting up is a setting.** It runs from zero with no end and no alarm, like a stopwatch. There is no length to cut up, so every place on the ring is shown and the boxes start at the top. The hours ring appears once an hour has passed, and the count stops at twenty-four hours, where the ring is full.
+**Counting up is the Timer setting's other choice.** It runs from zero with no end and no alarm, like a stopwatch. With nothing to set, the + and − buttons are not shown. There is no length to cut up, so every place on the ring is shown and the boxes start at the top. The hours ring appears once an hour has passed, and the count stops at twenty-four hours, where the ring is full.
 
 **The time is centred, with + and − on each unit.** The buttons sit above and below the unit they change, which is where a hand goes to set a time that is not in the saved list. Tapping the digits opens a number pad whose digits fill in from the right, as on Android's own timer: 2, 5, 0, 0 is 25:00.
 
@@ -46,7 +46,9 @@ Settings are in the ⋯ menu, in this order: appearance (Auto, Light or Dark), c
 
 **The screen is kept on while a count runs.** A timer is no use once the screen has gone dark. A browser only grants this to a page in view, so it is asked for again whenever the page comes back.
 
-**Grey, with one colour; three shapes; nine typefaces.** These are Time Alive's: eight now colours in spectrum order, each with a light and a dark version, red by default; boxes that are crossed off (the default), drained or filled; and three type families in three styles.
+**Grey, with one colour; nine typefaces.** These are Time Alive's: eight now colours in spectrum order, each with a light and a dark version, red by default; and three type families in three styles.
+
+**The kind of timer decides how boxes show time passing; there is no Shapes setting.** A countdown drains: time ahead is full, the box in progress empties, time passed is empty, so what is left on screen is what is left of the timer. Counting up fills, the reverse, so what is on screen is what has been counted. Time Alive's third look, crossing boxes off, is left out here. The first version offered all three as a setting, as Time Alive does, with crossing off the default.
 
 ## What this version cannot do
 

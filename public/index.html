@@ -57,6 +57,7 @@ main{max-width:var(--maxw);margin:0 auto;padding:14px max(16px,env(safe-area-ins
 .adj{-webkit-appearance:none;appearance:none;font:inherit;font-size:1.1rem;font-weight:500;line-height:1;width:52px;height:30px;padding:0;border:1px solid var(--line);border-radius:9px;
   background:var(--surface);color:var(--ink);cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .adj:disabled{opacity:.35;cursor:default}
+.clock.up .adj{visibility:hidden}      /* counting up has nothing to adjust; the room is kept so the glass does not move */
 .digits{-webkit-appearance:none;appearance:none;font:inherit;font-size:clamp(2.3rem,12vw,3.3rem);font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1;
   padding:2px 4px;border:0;border-radius:8px;background:none;color:var(--ink);cursor:pointer;min-width:1.3em;text-align:center}
 .digits:disabled{cursor:default}
@@ -118,10 +119,6 @@ canvas{display:block;width:100%;height:100%}
 .stack{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .seg button{font:inherit;font-size:.86rem;border:0;background:none;color:var(--muted);padding:7px 11px;border-radius:7px;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
-.looks{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
-.look{appearance:none;display:block;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer}
-.look[aria-checked="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
-.look canvas{display:block;width:132px;height:36px}
 /* The now colour: eight to choose from, in spectrum order. The chosen one is ringed. */
 .colours{display:flex;gap:8px;width:100%}
 .colour{-webkit-appearance:none;appearance:none;position:relative;flex:1;height:36px;padding:0;border:0;border-radius:10px;cursor:pointer}
@@ -202,6 +199,13 @@ button:focus-visible{outline:2px solid var(--pulse);outline-offset:2px}
   <section class="settings" id="settings" tabindex="-1" role="dialog" aria-labelledby="settingsTitle" hidden>
     <h2 id="settingsTitle">Settings</h2>
     <div class="field">
+      <span class="label" id="modeLabel">Timer</span>
+      <div class="seg" data-setting="mode" role="group" aria-labelledby="modeLabel">
+        <button data-value="down">Countdown</button>
+        <button data-value="up">Count-up</button>
+      </div>
+    </div>
+    <div class="field">
       <span class="label" id="themeLabel">Appearance</span>
       <div class="seg" data-setting="theme" role="group" aria-labelledby="themeLabel">
         <button data-value="auto">Auto</button>
@@ -212,18 +216,6 @@ button:focus-visible{outline:2px solid var(--pulse);outline-offset:2px}
     <div class="field">
       <span class="label" id="coloursLabel">Colour</span>
       <div class="colours" id="colours" role="radiogroup" aria-labelledby="coloursLabel"></div>
-    </div>
-    <div class="field">
-      <span class="label" id="shLabel">Shapes</span>
-      <div class="looks" role="radiogroup" aria-labelledby="shLabel">
-        <button type="button" class="look" role="radio" data-value="cross" aria-label="Crossing off: time passed is crossed out, the current unit is being crossed out, time ahead is empty"><canvas></canvas></button>
-        <button type="button" class="look" role="radio" data-value="draining" aria-label="Draining: time passed is empty, the current unit empties, time ahead is full"><canvas></canvas></button>
-        <button type="button" class="look" role="radio" data-value="filling" aria-label="Filling: time passed is full, the current unit fills, time ahead is empty"><canvas></canvas></button>
-      </div>
-    </div>
-    <div class="field">
-      <span class="label" id="upLabel">Count up<small>From zero, with no end, like a stopwatch</small></span>
-      <button class="switch" id="countUp" role="switch" aria-checked="false" aria-labelledby="upLabel"></button>
     </div>
     <div class="field">
       <span class="label" id="soundLabel">Sound<small>When the time runs out</small></span>
@@ -305,7 +297,7 @@ button:focus-visible{outline:2px solid var(--pulse);outline-offset:2px}
     pink:   { light: '#F50088', dark: '#FF4298' },
   };
   // What a fresh install starts with. Appearance 'auto' and motion null both mean "follow the device".
-  const DEFAULTS = { family: 'roboto', style: 'sans', shape: 'cross', motion: null, theme: 'auto', colour: 'red', countUp: false, sound: true };
+  const DEFAULTS = { family: 'roboto', style: 'sans', motion: null, theme: 'auto', colour: 'red', countUp: false, sound: true };
   const DEFAULT_PRESETS = [60, 180, 300, 600, 900, 1500, 2700, 3600];
   // The typefaces on offer: three families, each with a sans serif, a serif and a monospaced face.
   const FONTS = {
@@ -328,11 +320,11 @@ button:focus-visible{outline:2px solid var(--pulse);outline-offset:2px}
   // Motion follows the device's reduce-motion setting until the Motion switch is used (null = follow it).
   // With motion reduced, sand and the current unit fade from one state to the next and nothing falls or turns.
   const motionOn = () => state.motion === null ? !reduceMQ.matches : state.motion;
-  // Shape is one of three looks: 'cross', the default (empty boxes, crossed off as they pass),
-  // 'draining' (passed empty, ahead full, the current unit empties) and 'filling' (the reverse).
-  // lookOverride lets the settings draw the other two.
-  let lookOverride = null;
-  const look = () => lookOverride || state.shape;
+  // How boxes show time passing follows the kind of timer, with no setting of its own. A countdown
+  // drains: time ahead is full, the current unit empties, time passed is empty. Counting up fills: the
+  // reverse. (Time Alive's third look, crossing off, is not offered here; the code it shares with Time
+  // Alive still knows how to draw it.)
+  const look = () => (state.run ? state.run.up : state.countUp) ? 'filling' : 'draining';
   Object.defineProperty(state, 'invert', { get: () => look() === 'draining' });
   const whole = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
   try {
@@ -340,7 +332,6 @@ button:focus-visible{outline:2px solid var(--pulse);outline-offset:2px}
     if (s) {
       if (FONTS[s.family]) state.family = s.family;
       if (FONT_FALLBACK[s.style]) state.style = s.style;
-      if (['cross', 'draining', 'filling'].includes(s.shape)) state.shape = s.shape;
       if (typeof s.motion === 'boolean') state.motion = s.motion;
       if (['auto', 'light', 'dark'].includes(s.theme)) state.theme = s.theme;
       if (COLOURS[s.colour]) state.colour = s.colour;
@@ -357,7 +348,7 @@ button:focus-visible{outline:2px solid var(--pulse);outline-offset:2px}
   function save() {
     try {
       localStorage.setItem(STORE, JSON.stringify({
-        family: state.family, style: state.style, shape: state.shape, motion: state.motion, theme: state.theme, colour: state.colour,
+        family: state.family, style: state.style, motion: state.motion, theme: state.theme, colour: state.colour,
         countUp: state.countUp, sound: state.sound, presets: state.presets, dur: state.dur, run: state.run,
       }));
     } catch (e) {}
@@ -965,6 +956,7 @@ button:focus-visible{outline:2px solid var(--pulse);outline-offset:2px}
     // appears under a thumb that has just pressed Start
     resetBtn.disabled = idle;
     adjBtns.forEach(b => { b.disabled = up || p === 'done'; });
+    clockEl.classList.toggle('up', up);
     digitEls.forEach(b => { b.disabled = !idle || up; });
     renderPresets();
     dirty = true;
@@ -1067,7 +1059,6 @@ button:focus-visible{outline:2px solid var(--pulse);outline-offset:2px}
     const now = Date.now();
     if (phase() === 'running' && elapsedMs(now) >= endMs(state.run)) finish(false);
     syncTime(now);
-    if (!panel.hidden) drawLooks();
     if (dirty || phase() === 'running') { dirty = false; draw(now); }
     requestAnimationFrame(frame);
   }
@@ -1077,6 +1068,13 @@ button:focus-visible{outline:2px solid var(--pulse);outline-offset:2px}
     const b = e.target.closest('button');
     if (!b) return;
     const k = seg.dataset.setting;
+    if (k === 'mode') {
+      // Changing between counting down and counting up starts afresh: a count under way belongs to the other kind
+      const up = b.dataset.value === 'up';
+      if (up !== state.countUp) { state.countUp = up; state.run = null; editing = false; after(); }
+      syncUI();
+      return;
+    }
     state[k] = k === 'motion' ? b.dataset.value === 'full' : b.dataset.value;
     save(); syncUI();
   }));
@@ -1089,8 +1087,6 @@ button:focus-visible{outline:2px solid var(--pulse);outline-offset:2px}
     const keys = Object.keys(COLOURS), k = keys[(keys.indexOf(state.colour) + d + keys.length) % keys.length];
     setColour(k); coloursEl.querySelector('[aria-checked="true"]').focus();
   });
-  // Changing between counting down and counting up starts afresh: a count under way belongs to the other kind
-  $('countUp').addEventListener('click', () => { state.countUp = !state.countUp; state.run = null; editing = false; after(); syncUI(); });
   $('sound').addEventListener('click', () => { state.sound = !state.sound; if (state.sound) primeAudio(); save(); syncUI(); });
   // Every setting back to a fresh install's. The saved times and the time loaded are kept.
   $('resetAll').addEventListener('click', () => {
@@ -1098,22 +1094,6 @@ button:focus-visible{outline:2px solid var(--pulse);outline-offset:2px}
     if (state.run && state.run.up) state.run = null;
     after(); syncUI();
   });
-  // The three Shape choices, each shown as passed, now and ahead. The middle one runs through a whole
-  // unit every second, so each choice explains itself.
-  const lookBtns = [...document.querySelectorAll('.look')];
-  lookBtns.forEach(bt => bt.addEventListener('click', () => { state.shape = bt.dataset.value; save(); syncUI(); }));
-  function drawLooks() {
-    const f = (Date.now() % 1000) / 1000, main = ctx, w = 132, h = 36;
-    for (const bt of lookBtns) {
-      const cvs = bt.firstElementChild;
-      if (cvs.width !== Math.round(w * dpr)) { cvs.width = Math.round(w * dpr); cvs.height = Math.round(h * dpr); }
-      ctx = cvs.getContext('2d'); lookOverride = bt.dataset.value;
-      try {
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
-        drawShape(22, h / 2, 40, 1, false, 1, 0); drawShape(w / 2, h / 2, 40, f, true, 1, 0); drawShape(w - 22, h / 2, 40, 0, false, 1, 0);
-      } finally { ctx = main; lookOverride = null; }
-    }
-  }
   reduceMQ.addEventListener('change', syncUI);
 
   const menuBtn = $('menuBtn');
@@ -1134,12 +1114,10 @@ button:focus-visible{outline:2px solid var(--pulse);outline-offset:2px}
 
   function syncUI() {
     document.querySelectorAll('.seg').forEach(seg => {
-      const val = seg.dataset.setting === 'motion' ? (motionOn() ? 'full' : 'reduced') : state[seg.dataset.setting];
+      const val = seg.dataset.setting === 'motion' ? (motionOn() ? 'full' : 'reduced') : seg.dataset.setting === 'mode' ? (state.countUp ? 'up' : 'down') : state[seg.dataset.setting];
       seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.value === val ? 'true' : 'false'));
     });
-    $('countUp').setAttribute('aria-checked', state.countUp ? 'true' : 'false');
     $('sound').setAttribute('aria-checked', state.sound ? 'true' : 'false');
-    lookBtns.forEach(bt => bt.setAttribute('aria-checked', bt.dataset.value === state.shape ? 'true' : 'false'));
     applyTheme();
     applyFont();
     syncTimer();
