@@ -70,17 +70,26 @@ pts.forEach((b, i) => {
 glass += 'z';
 const glassPath = part(glass, line(1000 / 320 * 1.25));
 const fallenBy = k => SAND.drops.slice(0, k).map(d => hollow(bottom(...d.rest))).join('');
+// Where the sand above sits in second k once it has come to rest against the neck. At second 0 the
+// sand table starts with the heap still at the far end, as it is the instant the glass turns over, and
+// slumps to the neck within the second. A still picture of that instant looks like sand stuck to the
+// top of the glass, so the pictures show it after the slump, as the app's glass at rest does.
+const resting = sec => sec.start.map(q => {
+  let r = q.r, c = q.c;
+  for (const m of sec.moves.get(q.id) || []) if (m.it < sec.slump) { r = m.to[0]; c = m.to[1]; }
+  return { id: q.id, r, c };
+});
 for (let k = 0; k < 60; k++) {
   const sec = SAND.seconds[k];
   // while a countdown runs: the sand still to fall, less the square falling now, and the sand fallen
   drawable(`tw_sand_ink_${two(k)}`, `the glass and its sand at second ${k}`,
-    glassPath + part(sec.start.filter(q => q.id !== sec.dropId).map(q => full(top(q.r, q.c))).join(''), WHITE) + part(fallenBy(k), line(sline) + FAINT));
+    glassPath + part(resting(sec).filter(q => q.id !== sec.dropId).map(q => full(top(q.r, q.c))).join(''), WHITE) + part(fallenBy(k), line(sline) + FAINT));
   // this second's square, shown where it comes to rest
   drawable(`tw_sand_now_${two(k)}`, `the square that falls in second ${k}`, part(full(bottom(...SAND.drops[k].rest)), WHITE));
 }
 // at rest, before a start or at the end: all the sand, with k squares of it fallen
 for (let k = 0; k <= 60; k++) {
-  const above = k < 60 ? SAND.seconds[k].start.map(q => full(top(q.r, q.c))).join('') : '';
+  const above = k < 60 ? resting(SAND.seconds[k]).map(q => full(top(q.r, q.c))).join('') : '';
   drawable(`tw_sand_rest_${two(k)}`, `the glass at rest with ${k} fallen`, glassPath + part(above, WHITE) + part(fallenBy(k), line(sline) + FAINT));
 }
 
