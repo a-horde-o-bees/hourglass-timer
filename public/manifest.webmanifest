@@ -1,7 +1,7 @@
 {
   "name": "Hourglass Timer",
   "short_name": "Hourglass",
-  "description": "A timer you can watch: the seconds fall as sand, the minutes and hours are crossed off round it.",
+  "description": "A timer you can watch: the seconds fall as sand, the minutes and hours drain away round it.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

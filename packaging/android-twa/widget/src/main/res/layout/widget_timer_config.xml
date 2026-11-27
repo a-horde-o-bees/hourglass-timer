@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A picture of the widget, the time typed into three boxes, the app's eight colours in a row
+     (TimerConfigActivity fills that in) and whether the end makes a sound. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="20dp">
+        <ImageView android:id="@+id/config_preview" android:layout_width="170dp" android:layout_height="170dp"
+            android:layout_gravity="center_horizontal" android:contentDescription="@string/config_preview" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="14dp"
+            android:text="@string/config_time" android:textAppearance="?android:attr/textAppearanceMedium" />
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal"
+            android:layout_marginTop="4dp" android:orientation="horizontal">
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center_horizontal">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/config_hours"
+                    android:labelFor="@+id/config_h" android:textAppearance="?android:attr/textAppearanceSmall" />
+                <EditText android:id="@+id/config_h" android:layout_width="64dp" android:layout_height="wrap_content" android:gravity="center"
+                    android:inputType="number" android:maxLength="2" android:selectAllOnFocus="true" android:imeOptions="actionNext" android:textSize="20sp" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp"
+                android:orientation="vertical" android:gravity="center_horizontal">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/config_minutes"
+                    android:labelFor="@+id/config_m" android:textAppearance="?android:attr/textAppearanceSmall" />
+                <EditText android:id="@+id/config_m" android:layout_width="64dp" android:layout_height="wrap_content" android:gravity="center"
+                    android:inputType="number" android:maxLength="2" android:selectAllOnFocus="true" android:imeOptions="actionNext" android:textSize="20sp" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp"
+                android:orientation="vertical" android:gravity="center_horizontal">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/config_seconds"
+                    android:labelFor="@+id/config_s" android:textAppearance="?android:attr/textAppearanceSmall" />
+                <EditText android:id="@+id/config_s" android:layout_width="64dp" android:layout_height="wrap_content" android:gravity="center"
+                    android:inputType="number" android:maxLength="2" android:selectAllOnFocus="true" android:imeOptions="actionDone" android:textSize="20sp" />
+            </LinearLayout>
+        </LinearLayout>
+        <TextView android:id="@+id/config_error" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal" android:text="@string/config_no_time"
+            android:textAppearance="?android:attr/textAppearanceSmall" android:visibility="invisible" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp"
+            android:text="@string/config_colour" android:textAppearance="?android:attr/textAppearanceMedium" />
+        <LinearLayout android:id="@+id/config_colours" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="6dp" android:orientation="horizontal" android:contentDescription="@string/config_colour" />
+        <Switch android:id="@+id/config_sound" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="14dp" android:text="@string/config_sound" android:textAppearance="?android:attr/textAppearanceMedium" />
+        <Button android:id="@+id/config_done" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="14dp" android:text="@string/config_done" />
+    </LinearLayout>
+</ScrollView>

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Merged into Bubblewrap's manifest when the release is built. It lives in the release source set
+     because Bubblewrap rewrites the main manifest whenever the project is regenerated. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- A countdown's end is an alarm. A timer is one of the uses this permission is for; it needs no
+         asking. Android 12 has only the older permission, which it grants by itself. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
+    <!-- The sound at the end is a notification's. Android 13 and later ask the user first. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- To set a running countdown's alarm again after the phone has been restarted -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <application>
+        <receiver android:name="io.github.ahordeobees.hourglasstimer.timer.GlassTimerWidget"
+            android:exported="true" android:label="@string/widget_glass">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_glass_info" />
+        </receiver>
+        <receiver android:name="io.github.ahordeobees.hourglasstimer.timer.DigitsTimerWidget"
+            android:exported="true" android:label="@string/widget_digits">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_digits_info" />
+        </receiver>
+        <!-- Exported for the system's own broadcasts below. Its other actions arrive by explicit intents
+             the app makes for itself, which the system only lets this app send. -->
+        <receiver android:name="io.github.ahordeobees.hourglasstimer.timer.TimerReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
+        <activity android:name="io.github.ahordeobees.hourglasstimer.timer.TimerConfigActivity"
+            android:exported="true" android:theme="@style/WidgetConfig" android:excludeFromRecents="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+        <!-- Shows nothing: takes the app's own countdown and sets its alarm. See HandoffActivity. -->
+        <activity android:name="io.github.ahordeobees.hourglasstimer.timer.HandoffActivity"
+            android:exported="true" android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:excludeFromRecents="true" android:noHistory="true" android:taskAffinity="">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="hourglasstimer" android:host="timer" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by make-pictures.cjs: second 23 on the seconds ring, half gone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="200dp" android:height="200dp" android:viewportWidth="1000" android:viewportHeight="1000">
+    <path android:pathData="M733.3,821.1L726.4,826.2A5.1,5.1 0 0 1 719.2,825L709.1,811.2A5.1,5.1 0 0 1 710.3,804L717.2,798.9z" android:fillColor="#FFFFFF" />
+    <path android:pathData="M740.3,816.1L726.4,826.2A5.1,5.1 0 0 1 719.2,825L709.1,811.2A5.1,5.1 0 0 1 710.3,804L724.1,793.9A5.1,5.1 0 0 1 731.3,795L741.4,808.9A5.1,5.1 0 0 1 740.3,816.1z" android:strokeColor="#FFFFFF" android:strokeWidth="3.1" android:strokeLineJoin="round" />
+</vector>

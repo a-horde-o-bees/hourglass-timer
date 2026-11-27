@@ -1,8 +1,33 @@
 # Hourglass Timer on Cloudflare Workers.
-# The app is plain files with no server code: Cloudflare serves public/ directly.
+# Deploys to https://hourglass-timer.a-horde-o-bees.workers.dev
 name = "hourglass-timer"
+main = "src/worker.js"
 compatibility_date = "2026-09-01"
 
+# The app. Files that exist are served directly without running the Worker,
+# which keeps them free and unlimited; everything else reaches src/worker.js.
 [assets]
 directory = "./public"
+binding = "ASSETS"
 not_found_handling = "404-page"
+
+[vars]
+# Android app: package name and signing-key SHA-256 fingerprints (comma
+# separated), published at /.well-known/assetlinks.json. See
+# packaging/android-twa/README.md. There should be two fingerprints:
+#   1. Play's app-signing key, which signs the app people install from Play.
+#      It does not exist until the app has been created in Play Console and
+#      had its first upload. Take it from Play itself: run the Play store
+#      listing workflow by hand with "certs" ticked and read it from the log.
+#      Put it first. Until it is here the installed app shows an address bar.
+#   2. The upload key, which signs an APK installed straight onto a phone.
+#      It is the same upload key as Time Alive's.
+ANDROID_PACKAGE = "io.github.ahordeobees.hourglasstimer"
+ANDROID_FINGERPRINTS = "42:B4:81:42:D5:A9:EE:F5:21:CA:92:41:79:EA:14:29:BE:47:A0:6A:E9:20:8D:E1:65:3E:9C:D7:BD:D4:9E:8C"
+
+# Branch previews need their own copy of the vars. They stay empty on purpose:
+# a preview lives at a different address, and the Play app must only ever be
+# tied to the real one, so previews never publish an asset-links file.
+[previews.vars]
+ANDROID_PACKAGE = ""
+ANDROID_FINGERPRINTS = ""
