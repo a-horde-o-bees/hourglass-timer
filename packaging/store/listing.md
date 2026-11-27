@@ -20,7 +20,7 @@ The full description says the timer rings when the time is up. That is what the 
 
 | Asset | Play's requirement | File |
 |---|---|---|
-| App icon | 512 × 512 PNG | `public/icons/icon-512.png`. **A placeholder: it is Time Alive's icon**, and has to be replaced before the listing is published |
+| App icon | 512 × 512 PNG | `public/icons/icon-512.png`, drawn by `make-icon.cjs` |
 | Feature graphic | 1024 × 500 PNG or JPEG | `feature-graphic.png` |
 | Phone screenshots | 2 to 8, 9:16, at least 1080 px on the short side | The five in `screenshots/` (1080 × 1920): a 25-minute countdown ready, the same running, and a timer of an hour and a half with its hours ring, in light appearance; then counting up and the saved times being edited, in dark. All in the default colour |
 

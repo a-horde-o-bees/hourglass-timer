@@ -49,23 +49,25 @@ final class TimerRenderer {
      * sums as make-pictures.cjs). With an hours ring outside it, all of that is shrunk by `q` to fit inside.
      */
     static final class Sizes {
-        final float c, d, gp, g, rh, sh, q;
-        private final float rm0, sm0, inner0, rs0, ss0, free0;
+        final float c, d, gp, rh, sh, q;
+        private final float rm0, sm0, inner0, track0, rs0, ss0, free0;
 
         Sizes(int size, boolean hours) {
             c = size / 2f;
             d = size / 2f - size * 0.012f;
             gp = d * 0.052f;
-            g = d * 0.062f;
+            float g = d * 0.062f;
             rm0 = (float) ((d - gp) / (1 + K60 / 2));
             sm0 = (float) (K60 * rm0);
             inner0 = rm0 - sm0 / 2 - gp * 1.3f;
-            rs0 = (float) ((rm0 - sm0 / 2 - g) / (1 + 0.9 * K60 / 2));
+            track0 = rm0 - sm0 / 2 - gp;                 // a ring has the same gap, gp, to the circle on either side of it
+            rs0 = (float) ((track0 - gp) / (1 + 0.9 * K60 / 2));
             ss0 = (float) (0.9 * K60 * rs0);
             free0 = rs0 - ss0 / 2 - g;
             rh = (float) ((d - gp) / (1 + HOUR_CELL * K24 / 2));
             sh = (float) (HOUR_CELL * K24 * rh);
-            q = hours ? (float) ((rh - sh / 2 - g) / (1 + K60 / 2)) / rm0 : 1;
+            // with hours, the whole of the under-an-hour picture, outer circle and all, fits inside the circle between the rings
+            q = hours ? (rh - sh / 2 - gp) / d : 1;
         }
 
         float rm() { return rm0 * q; }        // the minutes ring, and its boxes
@@ -74,8 +76,8 @@ final class TimerRenderer {
         float rs() { return rs0 * q; }        // the seconds ring, and its boxes
         float ss() { return ss0 * q; }
         float free() { return free0 * q; }    // the room inside the seconds ring, where the time goes
-        float track() { return (rm0 - sm0 / 2 - g / 2) * q; }   // the circle inside the minutes ring
-        float between() { return rh - sh / 2 - g / 2; }          // the circle between the hours and the minutes
+        float track() { return track0 * q; }           // the circle inside the minutes ring
+        float between() { return rh - sh / 2 - gp; }  // the circle between the hours and the minutes
     }
 
     /**

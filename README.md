@@ -26,6 +26,8 @@ Settings are in the ⋯ menu, in this order: timer (Countdown or Count-up), appe
 
 **The units are bucketed as in Time Alive.** The glass tracks seconds and resets each minute; minutes and hours are rings round it. The other way to draw a timer, one glass that holds the whole time, was mocked up and dropped: on a two-hour timer a square would fall every two minutes, and the picture would sit still. The rings already show how much is left, so the glass can keep moving.
 
+**The icon is the hourglass.** It is the glass with its sand, five squares across instead of nine, drawn by the same rules as the glass in the app, with the square about to fall in the now colour. It was Time Alive's icon first; that app took a grid of crossed-off boxes when this one was made, since an hourglass says timer.
+
 **The proportions are Time Alive's.** The hours ring has twenty-four places and the minutes ring sixty, with the same sizes, spacing and frame labels as Time Alive's hourglass display, so the two apps read as one family and evoke a clock.
 
 **The hours ring is only there when there are hours.** For a timer under an hour the minutes take the outer ring and the glass grows into the room that leaves, so the part that matters is larger.
@@ -66,7 +68,6 @@ The package for Google Play is the web app shown full-screen, plus native code f
 - **In a browser, it cannot ring on a locked phone.** A web page cannot wake a sleeping phone or sound an alarm from the background. Only the Android app can, and only its native part.
 - **In a browser, it may end silently after being reopened.** A browser only lets a page make sound once it has been touched. A count that was already running when the page opened plays its sound if the page is touched before the end, and not otherwise.
 - **The widgets and the app do not share timers.** A widget cannot read what the web app has saved, so a widget's countdown is its own and does not appear in the app, nor the app's in a widget.
-- **The icons are placeholders.** They are Time Alive's, copied here until this app has its own. That includes the launcher icon in the Android package and the icon on the store listing.
 - **Nothing native has run on a phone yet.** The widgets, the alarm and the hand-off from the page were checked in a simulated Android and a desktop browser. How they behave on a real home screen and a real lock screen is still to be seen.
 
 ## How it's built
@@ -80,7 +81,7 @@ A single static page with no build step and no dependencies at runtime.
 | `public/manifest.webmanifest` | Lets the app be installed to a home screen |
 | `public/privacy.html` | The privacy policy |
 | `public/fonts/` | The typefaces, served with the app (SIL Open Font License, see `fonts/OFL.txt`) |
-| `public/icons/` | Placeholder icons |
+| `public/icons/` | App icons, including a maskable one for Android, drawn by `packaging/store/make-icon.cjs` |
 | `src/worker.js` | Serves `/.well-known/assetlinks.json` for the Play app; everything else is plain files |
 | `wrangler.toml` | Cloudflare Worker config |
 | `packaging/android-twa/` | Google Play packaging, the home-screen widgets and the alarm |
@@ -129,5 +130,4 @@ It runs on [Cloudflare Workers](https://developers.cloudflare.com/workers/static
 
 ## Planned
 
-- **Its own icons,** in place of Time Alive's.
 - **A tip jar** through Google Play's billing, unlocking nothing, with no outside donation links and no paid extras.

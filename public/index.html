@@ -76,7 +76,7 @@ canvas{display:block;width:100%;height:100%}
 /* Arrows at the ends of the row say there are more saved times that way. They are signs, not buttons:
    the row is swiped, and each arrow shows only while there is something off that edge. */
 .presetsWrap{position:relative;--bleed:-16px}
-.more{position:absolute;top:8px;bottom:0;width:34px;display:flex;align-items:center;pointer-events:none;color:var(--ink);opacity:0;transition:opacity .15s}
+.more{position:absolute;top:8px;bottom:4px;width:34px;display:flex;align-items:center;pointer-events:none;color:var(--ink);opacity:0;transition:opacity .15s}
 .more.l{left:var(--bleed);padding-left:6px;background:linear-gradient(90deg,var(--bg) 60%,transparent)}
 .more.r{right:var(--bleed);padding-right:6px;justify-content:flex-end;background:linear-gradient(270deg,var(--bg) 60%,transparent)}
 .presetsWrap.moreL .more.l,.presetsWrap.moreR .more.r{opacity:1}

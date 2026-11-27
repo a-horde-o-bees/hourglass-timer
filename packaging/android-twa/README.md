@@ -4,7 +4,7 @@ The same approach as [Time Alive](https://github.com/a-horde-o-bees/time-alive/t
 
 The app is served from `https://hourglass-timer.a-horde-o-bees.workers.dev`. That address is permanent once the Play app ships: the Play app is bound to it, and the times and settings a user saves live in browser storage tied to it.
 
-**Where this stands.** The project builds (`./gradlew bundleRelease`), and the widgets, the settings screen, the alarm and the hand-off from the page have been checked in a simulated Android (Robolectric) and a desktop browser. Nothing here has run on a phone, the app does not exist in Play Console yet, and the icons are Time Alive's, as placeholders.
+**Where this stands.** The project builds (`./gradlew bundleRelease`), and the widgets, the settings screen, the alarm and the hand-off from the page have been checked in a simulated Android (Robolectric) and a desktop browser. Nothing here had run on a phone when this was written.
 
 ## Steps the owner does once
 
@@ -23,7 +23,6 @@ Nothing below can be done from the repo. Until the secrets in step 4 exist, both
 
 5. **Add Play's signing fingerprint.** Google signs the app people install with a key of its own, different for each app, and the site has to name it or the installed app opens with an address bar. Once a package is on Play, start the Play store listing workflow by hand with **certs** ticked; its log prints the fingerprint. Put it first in `ANDROID_FINGERPRINTS` in `wrangler.toml`, before the upload key's, separated by a comma, and push to `main`. Do not copy it from Play Console by hand: on Time Alive the one copied that way was not the signing certificate. Allow up to an hour before testing, since Google's link service caches its answer; if the address bar is still there after that, clear Chrome's storage for the site.
 6. **Try it on a phone,** from internal testing. What to look at is under "What only a phone can show".
-7. **Replace the placeholder icons** (`public/icons/`, then `bubblewrap update` so the launcher icon follows), before the listing goes anywhere public.
 
 ## Build
 
