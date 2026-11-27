@@ -1,0 +1,53 @@
+# Sends the store listing's text and images from packaging/store/ to Google
+# Play, replacing what Play holds. See packaging/store/listing.md.
+name: Play store listing
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'packaging/store/text/**'
+      - 'packaging/store/screenshots/**'
+      - 'packaging/store/feature-graphic.png'
+      - 'public/icons/icon-512.png'
+  workflow_dispatch:
+    inputs:
+      probe:
+        description: Diagnose a refusal by saving each part on its own
+        type: boolean
+        default: false
+      certs:
+        description: Only print the certificate Play signs the app with
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  # One run of this workflow at a time; a newer waiting run replaces an older waiting one, which is
+  # safe because every run works from the latest files. The two Play workflows are not queued behind
+  # each other (GitHub would let one cancel the other); the script retries if they collide instead.
+  group: play-listing
+  cancel-in-progress: false
+
+jobs:
+  listing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+      PLAY_ICON: public/icons/icon-512.png
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Send the listing to Play
+        run: |
+          if [ -z "$PLAY_SERVICE_ACCOUNT_JSON" ]; then
+            echo "::warning::Nothing was sent. The repository secret PLAY_SERVICE_ACCOUNT_JSON is not set."
+            exit 0
+          fi
+          PLAY_PACKAGE=$(grep -oP '^\s*applicationId "\K[^"]+' packaging/android-twa/app/build.gradle)
+          PLAY_SITE_HOST=$(node -p "require('./packaging/android-twa/twa-manifest.json').host")
+          export PLAY_PACKAGE PLAY_SITE_HOST
+          node .github/scripts/play-publish.mjs ${{ inputs.certs && 'certs' || inputs.probe && 'probe' || 'listing' }} packaging/store

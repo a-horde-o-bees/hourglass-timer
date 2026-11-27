@@ -250,7 +250,7 @@ button:focus-visible{outline:2px solid var(--pulse);outline-offset:2px}
       <h2>About</h2>
       <p>Hourglass Timer is a timer you can watch run out.</p>
       <p>Your times and settings are kept only on this device. Nothing is sent anywhere.</p>
-      <p><a href="privacy">Privacy policy</a> · <a href="https://github.com/a-horde-o-bees/hourglass-timer" target="_blank" rel="noopener">Source code</a> · Version <span id="appVersion">0.1.0</span></p>
+      <p><a href="privacy">Privacy policy</a> · <a href="https://github.com/a-horde-o-bees/hourglass-timer" target="_blank" rel="noopener">Source code</a> · Version <span id="appVersion">1.0.0</span></p>
     </div>
   </section>
 
@@ -383,8 +383,61 @@ button:focus-visible{outline:2px solid var(--pulse);outline-offset:2px}
     if (phase() === 'running') endTimer = setTimeout(checkEnd, Math.min(endMs(state.run) - elapsedMs(), 2 ** 31 - 1000) + 30);
     if (msg) $('said').textContent = msg;
     syncTimer();
+    handOff();
   }
   function checkEnd() { if (phase() === 'running' && elapsedMs() >= endMs(state.run)) finish(false); }
+
+  /* ---------- the Android app's alarm ---------- */
+  // A page cannot ring once the phone is locked or the app closed. Inside the Android app, a countdown
+  // is therefore also handed to the app's own code, which sets a real alarm for its end (HandoffActivity,
+  // in packaging/android-twa/widget). The page does it by opening a link that only that app answers:
+  // one that sets the alarm when a countdown starts, carries on or changes length, and one that clears
+  // it when a countdown is paused or reset. A countdown that runs out by itself sends nothing, since
+  // the alarm is what is ringing.
+  // In a browser, or installed from a browser, none of this runs: the page knows it is inside the app
+  // only because the app opened it, which shows as where the first page came from. Nothing here may
+  // break the timer, so every step is guarded. It has not been tried on a phone.
+  const NATIVE = 'io.github.ahordeobees.hourglasstimer';
+  const inApp = (() => {
+    try {
+      if (document.referrer.startsWith('android-app://' + NATIVE)) sessionStorage.setItem('in-app', '1');
+      return sessionStorage.getItem('in-app') === '1';
+    } catch (e) { return false; }
+  })();
+  // What the app's alarm should be told now, or null to leave it as it is
+  function alarmWanted() {
+    const r = state.run;
+    if (r && r.done) return null;
+    return r && !r.up && r.since ? `set?end=${Math.round(r.since + r.total * 1000 - r.base)}&total=${r.total}&sound=${state.sound ? 1 : 0}` : 'clear';
+  }
+  let handed = null, owed = null, handTimer = 0, handWaiting = false;
+  try { handed = inApp ? alarmWanted() : null; } catch (e) {}      // as things stand on opening: nothing to say yet
+  function handOff() {
+    if (!inApp) return;
+    try {
+      const msg = alarmWanted();
+      if (msg === null || (msg === handed && owed === null)) return;
+      owed = msg;
+      // a held + or − changes the time many times over; the alarm is told once, when it settles
+      clearTimeout(handTimer);
+      handTimer = setTimeout(handNow, 350);
+    } catch (e) {}
+  }
+  function handNow() {
+    try {
+      if (owed === null) return;
+      if (owed === handed) { owed = null; return; }
+      // A browser follows such a link only in answer to a touch or a key. If the moment has passed, it waits for the next one.
+      if (navigator.userActivation && !navigator.userActivation.isActive) { handWaiting = true; return; }
+      handWaiting = false;
+      const a = document.createElement('a');
+      a.href = `intent://timer/${owed}#Intent;scheme=hourglasstimer;package=${NATIVE};end`;
+      handed = owed; owed = null;
+      a.style.display = 'none';
+      document.body.appendChild(a); a.click(); a.remove();
+    } catch (e) {}
+  }
+  if (inApp) for (const ev of ['pointerup', 'keyup']) addEventListener(ev, () => { if (handWaiting) setTimeout(handNow, 0); }, true);
   function start() {
     primeAudio();
     state.run = { up: state.countUp, total: state.dur, base: 0, since: Date.now(), done: false };
@@ -1087,7 +1140,7 @@ button:focus-visible{outline:2px solid var(--pulse);outline-offset:2px}
     const keys = Object.keys(COLOURS), k = keys[(keys.indexOf(state.colour) + d + keys.length) % keys.length];
     setColour(k); coloursEl.querySelector('[aria-checked="true"]').focus();
   });
-  $('sound').addEventListener('click', () => { state.sound = !state.sound; if (state.sound) primeAudio(); save(); syncUI(); });
+  $('sound').addEventListener('click', () => { state.sound = !state.sound; if (state.sound) primeAudio(); save(); syncUI(); handOff(); });
   // Every setting back to a fresh install's. The saved times and the time loaded are kept.
   $('resetAll').addEventListener('click', () => {
     Object.assign(state, DEFAULTS);

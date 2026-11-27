@@ -2,7 +2,9 @@
 
 A timer you can watch run out. The seconds fall as sand through an hourglass, and the minutes and hours are boxes round it, emptied as they pass. It is a sibling of [Time Alive](https://github.com/a-horde-o-bees/time-alive) and draws its picture by the same rules.
 
-This is the first version: a web app that times while its screen is on. It is not deployed anywhere yet.
+**Live:** https://hourglass-timer.a-horde-o-bees.workers.dev
+
+It is a web app, and an Android package round it for Google Play that adds what a web page cannot do: two home-screen widgets, and an alarm that rings when the time is up with the phone locked. The Android package has been built and checked in a simulated Android; it has not yet run on a phone.
 
 ## The view
 
@@ -50,11 +52,20 @@ Settings are in the ⋯ menu, in this order: timer (Countdown or Count-up), appe
 
 **The kind of timer decides how boxes show time passing; there is no Shapes setting.** A countdown drains: time ahead is full, the box in progress empties, time passed is empty, so what is left on screen is what is left of the timer. Counting up fills, the reverse, so what is on screen is what has been counted. Time Alive's third look, crossing boxes off, is left out here. The first version offered all three as a setting, as Time Alive does, with crossing off the default.
 
-## What this version cannot do
+## The Android app
 
-- **It cannot ring on a locked phone.** A web page cannot wake a sleeping phone or sound an alarm from the background. That needs the Android package, which is planned.
-- **It may end silently after being reopened.** A browser only lets a page make sound once it has been touched. A count that was already running when the page opened plays its sound if the page is touched before the end, and not otherwise.
-- **The icons are placeholders.** They are Time Alive's, copied here until this app has its own.
+The package for Google Play is the web app shown full-screen, plus native code for two things. The detail is in [`packaging/android-twa/README.md`](packaging/android-twa/README.md).
+
+- **Two widgets,** each holding one saved time. **Hourglass timer** is the app's picture in small: the rings, the glass with its sand, and the time beneath. **Digital timer** has the time large in the middle, with the seconds as a ring inside the minutes. A tap starts the countdown, another pauses it, another carries on; a mark in the corner resets it. Each widget's time, colour and sound are set on a short screen when it is placed.
+- **An alarm at the end.** When a widget's countdown reaches zero, the phone sounds its alarm tone and vibrates, locked or not, and shows a notification with Dismiss and Start again. A countdown started in the app does the same: the page hands its end time to the native code, which sets the alarm.
+
+## What it cannot do
+
+- **In a browser, it cannot ring on a locked phone.** A web page cannot wake a sleeping phone or sound an alarm from the background. Only the Android app can, and only its native part.
+- **In a browser, it may end silently after being reopened.** A browser only lets a page make sound once it has been touched. A count that was already running when the page opened plays its sound if the page is touched before the end, and not otherwise.
+- **The widgets and the app do not share timers.** A widget cannot read what the web app has saved, so a widget's countdown is its own and does not appear in the app, nor the app's in a widget.
+- **The icons are placeholders.** They are Time Alive's, copied here until this app has its own. That includes the launcher icon in the Android package and the icon on the store listing.
+- **Nothing native has run on a phone yet.** The widgets, the alarm and the hand-off from the page were checked in a simulated Android and a desktop browser. How they behave on a real home screen and a real lock screen is still to be seen.
 
 ## How it's built
 
@@ -68,17 +79,53 @@ A single static page with no build step and no dependencies at runtime.
 | `public/privacy.html` | The privacy policy |
 | `public/fonts/` | The typefaces, served with the app (SIL Open Font License, see `fonts/OFL.txt`) |
 | `public/icons/` | Placeholder icons |
-| `wrangler.toml` | Cloudflare Workers config: the files in `public/` are served as they are |
+| `src/worker.js` | Serves `/.well-known/assetlinks.json` for the Play app; everything else is plain files |
+| `wrangler.toml` | Cloudflare Worker config |
+| `packaging/android-twa/` | Google Play packaging, the home-screen widgets and the alarm |
+| `.github/workflows/android-release.yml` | Builds, signs and uploads the Android package to Play's internal testing track when it changes |
+| `.github/workflows/play-listing.yml` | Sends the store listing's text and images to Google Play when they change |
+| `.github/workflows/checks.yml` | Fails if the version in the app's About section is not the Android package's, or the Android project is out of step with its sources |
+| `packaging/store/` | The store listing: its text, screenshots and feature graphic, and the script that makes the images |
 
 The drawing code for the sand, the glass, the rings and the three shapes is Time Alive's (`public/index.html` there), copied in. If the hourglass changes there, it should change here.
 
+## How a change reaches people
+
+Work happens on a branch. Nothing reaches anyone until it is pushed to `main`, and one push to `main` is the whole release: each part of the project has its own route out, and the push starts whichever routes its files belong to.
+
+| What changed | What runs | Where it ends up |
+|---|---|---|
+| The app itself (`public/`, the Worker) | Cloudflare builds and deploys the site | The live site, within a minute. The installed Android app is a shell round the site, so it picks the change up by itself, usually on its second opening, since the first still shows the saved copy |
+| The store listing (`packaging/store/text/`, the screenshots, the banner, the icon) | `.github/workflows/play-listing.yml` | The app's page on Google Play |
+| The Android package (`packaging/android-twa/`, READMEs aside): widgets, the alarm, launcher icon, splash colours, name | `.github/workflows/android-release.yml` checks the version is new, builds the bundle, signs it and uploads it | Play's internal testing track |
+
+**The two Play routes are not open yet.** They need the app to exist in Play Console and three secrets in this repo, which are steps for the owner, listed in [`packaging/android-twa/README.md`](packaging/android-twa/README.md) under "Steps the owner does once". Until then both workflows run, do nothing, and say which secrets are missing.
+
+**Whatever is on `main` is the version people should have.** A change to the Android package therefore goes to `main` with its version already raised, in the same push. If it does not, the release workflow fails and says so, instead of quietly leaving phones on the old package. A change to the app alone needs no version and no upload.
+
+**The pipeline stops at internal testing. Moving a build further is done by hand in Play Console**, so each one can be tried on a phone first. The same bundle moves up; it is never rebuilt on the way.
+
+1. **Internal testing.** Automatic, no review, on testers' phones within minutes.
+2. **Closed testing.** Promoted by hand (Internal testing → Promote release). Google reviews each release. On a personal developer account opened after November 2023 this is also the gate to production: 12 testers must have been opted in continuously for 14 days before production access can be applied for. New releases do not restart that count; a tester leaving does.
+3. **Production.** Open once Google has granted production access, which is applied for once for each app. Promoted by hand, and reviewed like any app update.
+
+**Before a merge**, the app is tested in a browser and the widgets and the alarm in a simulated Android (Robolectric), which builds them from their real layouts and lets a test see which alarms are set and which notifications are shown. Neither is a phone, so what was checked that way is said, and the phone is the last check.
+
+**The version in the app's About section is the Android package's.** The app has no build step and cannot read the package's version, so it carries the number itself, and `.github/workflows/checks.yml` fails on any branch where the two differ. The release workflow runs the same check before it builds.
+
+**After a merge**, the live site is checked for the change and the workflows for a green finish.
+
+What is in the store listing, and what Play Console has to be told by hand, is in [`packaging/store/listing.md`](packaging/store/listing.md).
+
+## Hosting
+
+It runs on [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/), the same setup as Time Alive. Static files are free and unlimited on the free plan; the Worker script only runs for the asset-links file. The Worker is connected to this repo, so a push to `main` updates the live site.
+
 **Run locally:** `npm install`, then `npm run dev` (http://localhost:8787).
 
-**Deploying** is not set up yet. It will follow Time Alive: a Cloudflare Worker connected to this repo, so that a push to `main` goes live.
+**If a push doesn't deploy:** check that Cloudflare's GitHub app can see this repo. On GitHub, go to Settings → Applications → Installed GitHub Apps → Cloudflare Workers and Pages → Configure, and under Repository access include `hourglass-timer` or all repositories.
 
 ## Planned
 
-- **An Android package on Google Play,** built the way Time Alive's is, with its release pipeline.
-- **An alarm that rings on a locked phone,** which needs native code in that package.
-- **Home-screen widgets.**
+- **Its own icons,** in place of Time Alive's.
 - **A tip jar** through Google Play's billing, unlocking nothing, with no outside donation links and no paid extras.
