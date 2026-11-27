@@ -1,0 +1,6 @@
+# Android signing keys, for when the app is packaged: back them up, never commit them
+*.keystore
+*.jks
+node_modules/
+.wrangler/
+.dev.vars

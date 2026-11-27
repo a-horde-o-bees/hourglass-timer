@@ -1,0 +1,1163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hourglass Timer</title>
+<meta name="description" content="A timer you can watch: the seconds fall as sand, the minutes and hours are crossed off round it.">
+<meta name="theme-color" content="#EFEFEF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171717" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+/* The typefaces, served with the app so nothing loads from another company (SIL Open Font License, see
+   fonts/OFL.txt). A browser only fetches the default and the one in use. */
+@font-face{font-family:"Roboto";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/roboto.woff2) format("woff2")}
+@font-face{font-family:"Roboto Serif";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/roboto-serif.woff2) format("woff2")}
+@font-face{font-family:"Roboto Mono";font-style:normal;font-weight:100 700;font-display:swap;src:url(fonts/roboto-mono.woff2) format("woff2")}
+@font-face{font-family:"Source Sans 3";font-style:normal;font-weight:200 900;font-display:swap;src:url(fonts/source-sans-3.woff2) format("woff2")}
+@font-face{font-family:"Source Serif 4";font-style:normal;font-weight:200 900;font-display:swap;src:url(fonts/source-serif-4.woff2) format("woff2")}
+@font-face{font-family:"Source Code Pro";font-style:normal;font-weight:200 900;font-display:swap;src:url(fonts/source-code-pro.woff2) format("woff2")}
+@font-face{font-family:"Noto Sans";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/noto-sans.woff2) format("woff2")}
+@font-face{font-family:"Noto Serif";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/noto-serif.woff2) format("woff2")}
+@font-face{font-family:"Noto Sans Mono";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/noto-sans-mono.woff2) format("woff2")}
+:root{
+  --bg:#EFEFEF; --surface:#F9F9F9; --ink:#2A2A2A; --muted:#6A6A6A; --line:#D1D1D1; --pulse:#FA001C;
+  --maxw:600px;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#171717; --surface:#222222; --ink:#E9E9E9; --muted:#9E9E9E; --line:#3E3E3E; --pulse:#FF413C;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#171717; --surface:#222222; --ink:#E9E9E9; --muted:#9E9E9E; --line:#3E3E3E; --pulse:#FF413C;
+  color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:var(--font,"Roboto",ui-sans-serif,system-ui,sans-serif);
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+main{max-width:var(--maxw);margin:0 auto;padding:14px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin:0 -6px 2px 2px}
+.topbar h1{margin:0;font-size:1.05rem;font-weight:700;letter-spacing:-.01em}
+.menu-btn{width:40px;height:40px;border-radius:50%;border:0;background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.menu-btn:hover,.menu-btn[aria-expanded="true"]{background:var(--surface)}
+
+/* The time, centred over the picture: hours, minutes and seconds, each with a + above and a − below */
+.clock{display:flex;justify-content:center;align-items:center;gap:4px;margin-top:2px}
+.unit{display:flex;flex-direction:column;align-items:center;gap:3px}
+.adj{-webkit-appearance:none;appearance:none;font:inherit;font-size:1.1rem;font-weight:500;line-height:1;width:52px;height:30px;padding:0;border:1px solid var(--line);border-radius:9px;
+  background:var(--surface);color:var(--ink);cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.adj:disabled{opacity:.35;cursor:default}
+.digits{-webkit-appearance:none;appearance:none;font:inherit;font-size:clamp(2.3rem,12vw,3.3rem);font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1;
+  padding:2px 4px;border:0;border-radius:8px;background:none;color:var(--ink);cursor:pointer;min-width:1.3em;text-align:center}
+.digits:disabled{cursor:default}
+.colon{font-size:clamp(2rem,10.5vw,2.9rem);font-weight:500;line-height:1;color:var(--muted);padding-bottom:.08em}
+.done .digits,.done .colon{color:var(--pulse)}
+.sub{margin:6px 0 0;text-align:center;color:var(--muted);font-size:.92rem;min-height:1.3em;font-variant-numeric:tabular-nums}
+.sub b{color:var(--ink);font-weight:500}
+
+.stage{position:relative;margin-top:4px;height:clamp(220px,calc(100svh - 362px),560px);user-select:none;-webkit-user-select:none}
+canvas{display:block;width:100%;height:100%}
+
+/* Saved times: bubbles in one row that is swiped sideways. Being edited, they wrap so all can be seen. */
+.presets{display:flex;gap:8px;margin:8px -16px 0;padding:8px 16px 4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.presets::-webkit-scrollbar{display:none}
+.presets[hidden]{display:none}
+.presets.editing{flex-wrap:wrap;overflow-x:visible;row-gap:12px}
+.bub{-webkit-appearance:none;appearance:none;position:relative;flex:none;font:inherit;font-size:.9rem;font-variant-numeric:tabular-nums;padding:9px 15px;border:1px solid var(--line);border-radius:999px;
+  background:var(--surface);color:var(--ink);cursor:pointer;white-space:nowrap}
+.bub[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:500}
+.bub:disabled{opacity:.45;cursor:default}
+.bub.act{font-weight:500}
+.bub.add{border-style:dashed;border-color:var(--muted);font-weight:500}
+.bub .x{position:absolute;top:-8px;right:-5px;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:.8rem;line-height:20px;text-align:center;font-weight:700}
+
+.btns{display:flex;gap:10px;margin-top:10px}
+.btn{-webkit-appearance:none;appearance:none;font:inherit;font-weight:500;font-size:1rem;flex:1;padding:14px 0;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);cursor:pointer;touch-action:manipulation}
+.btn.main{flex:2;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:disabled{opacity:.35;cursor:default}
+
+/* The number pad, for typing a time: it slides over the bottom of the screen */
+.sheet-back{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.28)}
+.sheet-back[hidden],.sheet[hidden]{display:none}
+.sheet{position:fixed;z-index:31;left:50%;bottom:0;transform:translateX(-50%);width:min(100vw,var(--maxw));background:var(--surface);border:1px solid var(--line);border-bottom:0;
+  border-radius:18px 18px 0 0;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));box-shadow:0 -14px 36px -14px rgba(20,22,50,.4)}
+.sheet:focus{outline:none}
+.sheet h2{margin:0 0 8px;font-size:1rem;font-weight:500;text-align:center;color:var(--muted)}
+.typed{display:flex;justify-content:center;align-items:flex-start;gap:8px}
+.typed span{display:flex;flex-direction:column;align-items:center}
+.typed b{font-size:2.3rem;font-weight:500;line-height:1.05;font-variant-numeric:tabular-nums}
+.typed b.empty{color:var(--muted);opacity:.55}
+.typed i{font-style:normal;font-size:.72rem;color:var(--muted)}
+.typed em{font-style:normal;font-size:2rem;font-weight:500;line-height:1.1;color:var(--muted)}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.keys button{-webkit-appearance:none;appearance:none;font:inherit;font-size:1.25rem;font-weight:500;padding:12px 0;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);cursor:pointer;touch-action:manipulation}
+
+.settings{position:fixed;z-index:20;top:calc(env(safe-area-inset-top,0px) + 58px);right:max(12px,calc((100vw - var(--maxw)) / 2 + 12px));
+  width:min(360px,calc(100vw - 24px));max-height:calc(100svh - 80px);overflow:auto;background:var(--surface);
+  border:1px solid var(--line);border-radius:16px;padding:4px 16px;box-shadow:0 14px 36px -14px rgba(20,22,50,.4)}
+.settings[hidden]{display:none}
+.settings:focus{outline:none}
+.settings h2{font-size:1.05rem;font-weight:500;margin:14px 0 2px}
+.field{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.field:last-child{border-bottom:0}
+.field>.label{font-weight:500}
+/* every control hugs the right edge: beside its label when there is room, on the next line when not */
+.field>:last-child{margin-left:auto}
+.field small{display:block;color:var(--muted);font-weight:400;font-size:.82rem;margin-top:2px}
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.stack{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.seg button{font:inherit;font-size:.86rem;border:0;background:none;color:var(--muted);padding:7px 11px;border-radius:7px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.looks{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.look{appearance:none;display:block;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer}
+.look[aria-checked="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.look canvas{display:block;width:132px;height:36px}
+/* The now colour: eight to choose from, in spectrum order. The chosen one is ringed. */
+.colours{display:flex;gap:8px;width:100%}
+.colour{-webkit-appearance:none;appearance:none;position:relative;flex:1;height:36px;padding:0;border:0;border-radius:10px;cursor:pointer}
+.colour[aria-checked="true"]::after{content:"";position:absolute;inset:-5px;border:2px solid var(--ink);border-radius:14px}
+.textbtn{font:inherit;font-size:.86rem;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 13px;border-radius:10px;cursor:pointer}
+.switch{width:48px;height:28px;border-radius:14px;border:0;background:var(--line);position:relative;cursor:pointer;flex:none}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--surface);transition:transform .2s}
+.switch[aria-checked="true"]{background:var(--pulse)}
+.switch[aria-checked="true"]::after{transform:translateX(20px)}
+button:focus-visible{outline:2px solid var(--pulse);outline-offset:2px}
+.about{padding:16px 0 12px;color:var(--muted);font-size:.9rem}
+.about h2{color:var(--ink);margin:0 0 6px}
+.about p{margin:0 0 8px}
+.about a{color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion: reduce){.switch::after{transition:none}}
+/* Tablets: a wider column and a taller picture */
+@media (min-width:720px) and (min-height:820px){
+  :root{--maxw:720px}
+  .stage{height:min(calc(100svh - 420px),820px)}
+}
+/* Short and wide, such as a phone on its side: the controls on the left, the picture on the right at full height */
+@media (orientation:landscape) and (max-height:560px) and (min-width:560px){
+  :root{--maxw:1100px}
+  main{display:grid;grid-template-columns:minmax(300px,40%) 1fr;grid-template-rows:auto auto auto auto auto 1fr;column-gap:20px;padding-bottom:14px}
+  main>*{grid-column:1}
+  .stage{grid-column:2;grid-row:1 / -1;margin-top:0;height:calc(100svh - 28px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+  .digits{font-size:clamp(1.8rem,5.4vw,2.6rem)}
+  .colon{font-size:clamp(1.6rem,4.8vw,2.3rem)}
+  .adj{height:24px}
+  .presets{margin-left:0;margin-right:0;padding-left:0;padding-right:0}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="topbar">
+    <h1>Hourglass Timer</h1>
+    <button class="menu-btn" id="menuBtn" aria-label="Settings" aria-haspopup="dialog" aria-expanded="false" aria-controls="settings">
+      <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="4.5" cy="11" r="1.9" fill="currentColor"/><circle cx="11" cy="11" r="1.9" fill="currentColor"/><circle cx="17.5" cy="11" r="1.9" fill="currentColor"/></svg>
+    </button>
+  </div>
+
+  <div class="clock" id="clock">
+    <div class="unit">
+      <button class="adj" data-step="3600" aria-label="One hour more">+</button>
+      <button class="digits" id="dH" aria-label="Type the time">00</button>
+      <button class="adj" data-step="-3600" aria-label="One hour less">−</button>
+    </div>
+    <span class="colon" aria-hidden="true">:</span>
+    <div class="unit">
+      <button class="adj" data-step="60" aria-label="One minute more">+</button>
+      <button class="digits" id="dM" aria-label="Type the time">00</button>
+      <button class="adj" data-step="-60" aria-label="One minute less">−</button>
+    </div>
+    <span class="colon" aria-hidden="true">:</span>
+    <div class="unit">
+      <button class="adj" data-step="1" aria-label="One second more">+</button>
+      <button class="digits" id="dS" aria-label="Type the time">00</button>
+      <button class="adj" data-step="-1" aria-label="One second less">−</button>
+    </div>
+  </div>
+  <p class="sub" id="sub"></p>
+  <span class="sr-only" id="spoken" role="timer" aria-atomic="true"></span>
+  <span class="sr-only" id="said" aria-live="assertive"></span>
+
+  <div class="stage" id="stage">
+    <canvas id="cv" aria-hidden="true"></canvas>
+  </div>
+
+  <div class="presets" id="presets" role="group" aria-label="Saved times"></div>
+
+  <div class="btns">
+    <button class="btn main" id="go">Start</button>
+    <button class="btn" id="reset" disabled>Reset</button>
+  </div>
+
+  <section class="settings" id="settings" tabindex="-1" role="dialog" aria-labelledby="settingsTitle" hidden>
+    <h2 id="settingsTitle">Settings</h2>
+    <div class="field">
+      <span class="label" id="themeLabel">Appearance</span>
+      <div class="seg" data-setting="theme" role="group" aria-labelledby="themeLabel">
+        <button data-value="auto">Auto</button>
+        <button data-value="light">Light</button>
+        <button data-value="dark">Dark</button>
+      </div>
+    </div>
+    <div class="field">
+      <span class="label" id="coloursLabel">Colour</span>
+      <div class="colours" id="colours" role="radiogroup" aria-labelledby="coloursLabel"></div>
+    </div>
+    <div class="field">
+      <span class="label" id="shLabel">Shapes</span>
+      <div class="looks" role="radiogroup" aria-labelledby="shLabel">
+        <button type="button" class="look" role="radio" data-value="cross" aria-label="Crossing off: time passed is crossed out, the current unit is being crossed out, time ahead is empty"><canvas></canvas></button>
+        <button type="button" class="look" role="radio" data-value="draining" aria-label="Draining: time passed is empty, the current unit empties, time ahead is full"><canvas></canvas></button>
+        <button type="button" class="look" role="radio" data-value="filling" aria-label="Filling: time passed is full, the current unit fills, time ahead is empty"><canvas></canvas></button>
+      </div>
+    </div>
+    <div class="field">
+      <span class="label" id="upLabel">Count up<small>From zero, with no end, like a stopwatch</small></span>
+      <button class="switch" id="countUp" role="switch" aria-checked="false" aria-labelledby="upLabel"></button>
+    </div>
+    <div class="field">
+      <span class="label" id="soundLabel">Sound<small>When the time runs out</small></span>
+      <button class="switch" id="sound" role="switch" aria-checked="true" aria-labelledby="soundLabel"></button>
+    </div>
+    <div class="field">
+      <span class="label" id="fontLabel">Typeface</span>
+      <div class="stack">
+        <div class="seg" data-setting="family" role="group" aria-label="Typeface family">
+          <button data-value="roboto">Roboto</button>
+          <button data-value="source">Source</button>
+          <button data-value="noto">Noto</button>
+        </div>
+        <div class="seg" data-setting="style" role="group" aria-label="Typeface style">
+          <button data-value="sans">Sans serif</button>
+          <button data-value="serif">Serif</button>
+          <button data-value="mono">Mono</button>
+        </div>
+      </div>
+    </div>
+    <div class="field">
+      <span class="label" id="motionLabel">Motion</span>
+      <div class="seg" data-setting="motion" role="group" aria-labelledby="motionLabel">
+        <button data-value="full">Full</button>
+        <button data-value="reduced">Reduced</button>
+      </div>
+    </div>
+    <div class="field">
+      <button class="textbtn" id="resetAll">Reset to Defaults</button>
+    </div>
+    <div class="about">
+      <h2>About</h2>
+      <p>Hourglass Timer is a timer you can watch run out.</p>
+      <p>Your times and settings are kept only on this device. Nothing is sent anywhere.</p>
+      <p><a href="privacy">Privacy policy</a> · <a href="https://github.com/a-horde-o-bees/hourglass-timer" target="_blank" rel="noopener">Source code</a> · Version <span id="appVersion">0.1.0</span></p>
+    </div>
+  </section>
+
+  <div class="sheet-back" id="sheetBack" hidden></div>
+  <section class="sheet" id="sheet" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+    <h2 id="sheetTitle">Set the time</h2>
+    <div class="typed" aria-live="polite">
+      <span><b id="tH">00</b><i>hours</i></span><em aria-hidden="true">:</em>
+      <span><b id="tM">00</b><i>minutes</i></span><em aria-hidden="true">:</em>
+      <span><b id="tS">00</b><i>seconds</i></span>
+    </div>
+    <div class="keys" id="keys"></div>
+    <div class="btns">
+      <button class="btn" id="sheetCancel">Cancel</button>
+      <button class="btn main" id="sheetOk">Set</button>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const stage = $('stage'), cv = $('cv');
+  let ctx = cv.getContext('2d');
+  const reduceMQ = matchMedia('(prefers-reduced-motion: reduce)');
+  const darkMQ = matchMedia('(prefers-color-scheme: dark)');
+  const STORE = 'hourglass-timer-v1';
+  // The hours ring has twenty-four places, so a countdown can be for anything up to 23:59:59 and a
+  // count up stops at 24:00:00.
+  const MAX = 24 * 3600 - 1, UP_MAX = 24 * 3600;
+
+  /* ---------- state ---------- */
+  // The now colour is one of these eight, in spectrum order, as in Time Alive. Each has a version for
+  // light appearance and one for dark: the most vivid colour of its hue at a brightness that stands
+  // out from that background. Everything else on screen is grey.
+  const COLOURS = {
+    red:    { light: '#FA001C', dark: '#FF413C' },    // the default: the colour of an alert, for time running out
+    orange: { light: '#DC6700', dark: '#FF7800' },
+    yellow: { light: '#BB9700', dark: '#FECF00' },   // on light a true yellow cannot be seen, so this is a gold
+    green:  { light: '#009C00', dark: '#00FF00' },
+    cyan:   { light: '#0095A1', dark: '#00E5F7' },
+    blue:   { light: '#0072F6', dark: '#4390FF' },
+    violet: { light: '#8A38FF', dark: '#A37AFF' },
+    pink:   { light: '#F50088', dark: '#FF4298' },
+  };
+  // What a fresh install starts with. Appearance 'auto' and motion null both mean "follow the device".
+  const DEFAULTS = { family: 'roboto', style: 'sans', shape: 'cross', motion: null, theme: 'auto', colour: 'red', countUp: false, sound: true };
+  const DEFAULT_PRESETS = [60, 180, 300, 600, 900, 1500, 2700, 3600];
+  // The typefaces on offer: three families, each with a sans serif, a serif and a monospaced face.
+  const FONTS = {
+    roboto: { sans: 'Roboto', serif: 'Roboto Serif', mono: 'Roboto Mono' },
+    source: { sans: 'Source Sans 3', serif: 'Source Serif 4', mono: 'Source Code Pro' },
+    noto: { sans: 'Noto Sans', serif: 'Noto Serif', mono: 'Noto Sans Mono' },
+  };
+  const FONT_FALLBACK = { sans: 'ui-sans-serif, system-ui, sans-serif', serif: 'ui-serif, Georgia, serif', mono: 'ui-monospace, Menlo, Consolas, monospace' };
+  const fontStack = () => `"${FONTS[state.family][state.style]}", ${FONT_FALLBACK[state.style]}`;
+  // dur is the time loaded into the timer, in seconds. run is null while nothing is being timed, and
+  // otherwise holds one count:
+  //   up     counting up from zero (true) or down from total
+  //   total  the seconds a countdown is for
+  //   base   milliseconds already counted before `since`
+  //   since  when the clock last started (epoch ms), or null while paused
+  //   done   it has reached its end
+  // Storing when the clock started, and not a number that is ticked down, is what lets a count carry on
+  // correctly after the page has been closed or the phone has slept.
+  const state = { ...DEFAULTS, presets: DEFAULT_PRESETS.slice(), dur: 300, run: null };
+  // Motion follows the device's reduce-motion setting until the Motion switch is used (null = follow it).
+  // With motion reduced, sand and the current unit fade from one state to the next and nothing falls or turns.
+  const motionOn = () => state.motion === null ? !reduceMQ.matches : state.motion;
+  // Shape is one of three looks: 'cross', the default (empty boxes, crossed off as they pass),
+  // 'draining' (passed empty, ahead full, the current unit empties) and 'filling' (the reverse).
+  // lookOverride lets the settings draw the other two.
+  let lookOverride = null;
+  const look = () => lookOverride || state.shape;
+  Object.defineProperty(state, 'invert', { get: () => look() === 'draining' });
+  const whole = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE) || 'null');
+    if (s) {
+      if (FONTS[s.family]) state.family = s.family;
+      if (FONT_FALLBACK[s.style]) state.style = s.style;
+      if (['cross', 'draining', 'filling'].includes(s.shape)) state.shape = s.shape;
+      if (typeof s.motion === 'boolean') state.motion = s.motion;
+      if (['auto', 'light', 'dark'].includes(s.theme)) state.theme = s.theme;
+      if (COLOURS[s.colour]) state.colour = s.colour;
+      if (typeof s.countUp === 'boolean') state.countUp = s.countUp;
+      if (typeof s.sound === 'boolean') state.sound = s.sound;
+      if (Array.isArray(s.presets)) state.presets = [...new Set(s.presets.filter(v => whole(v, 1, MAX)))].sort((a, b) => a - b);
+      if (whole(s.dur, 0, MAX)) state.dur = s.dur;
+      const r = s.run;
+      if (r && typeof r.up === 'boolean' && whole(r.total, 0, MAX) && Number.isFinite(r.base) && r.base >= 0 && (r.since === null || Number.isFinite(r.since))) {
+        state.run = { up: r.up, total: r.total, base: r.base, since: r.since, done: !!r.done };
+      }
+    }
+  } catch (e) {}
+  function save() {
+    try {
+      localStorage.setItem(STORE, JSON.stringify({
+        family: state.family, style: state.style, shape: state.shape, motion: state.motion, theme: state.theme, colour: state.colour,
+        countUp: state.countUp, sound: state.sound, presets: state.presets, dur: state.dur, run: state.run,
+      }));
+    } catch (e) {}
+  }
+
+  /* ---------- the count ---------- */
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const elapsedMs = (now = Date.now()) => { const r = state.run; return r ? Math.max(0, r.base + (r.since ? now - r.since : 0)) : 0; };
+  const phase = () => !state.run ? 'idle' : state.run.done ? 'done' : state.run.since ? 'running' : 'paused';
+  const endMs = r => (r.up ? UP_MAX : r.total) * 1000;
+  const p2 = n => String(n).padStart(2, '0');
+  const parts = sec => [Math.floor(sec / 3600), Math.floor(sec % 3600 / 60), sec % 60];
+  const fmt = sec => parts(sec).map(p2).join(':');                                      // 00:25:00
+  const fmtShort = sec => { const [h, m, s] = parts(sec); return h ? `${h}:${p2(m)}:${p2(s)}` : `${p2(m)}:${p2(s)}`; };   // 25:00, 1:30:00
+  const words = sec => { const [h, m, s] = parts(sec), w = (n, u) => n ? `${n} ${u}${n === 1 ? '' : 's'}` : ''; return [w(h, 'hour'), w(m, 'minute'), w(s, 'second')].filter(Boolean).join(' ') || '0 seconds'; };
+  // The seconds the display shows: what is left of a countdown, rounded up so that 25:00 stays on screen
+  // for the whole of its first second and 00:00 arrives exactly at the end; or what a count up has reached.
+  function shownSeconds(now) {
+    const r = state.run;
+    if (!r) return state.countUp ? 0 : state.dur;
+    const e = Math.min(elapsedMs(now), endMs(r));
+    return r.up ? Math.floor(e / 1000) : Math.ceil((r.total * 1000 - e) / 1000);
+  }
+
+  let endTimer = 0;
+  // Everything that has to follow a change to the count
+  function after(msg) {
+    save();
+    holdAwake(phase() === 'running');
+    clearTimeout(endTimer);
+    // the frame loop notices the end while the page is in view; this is for when it is not
+    if (phase() === 'running') endTimer = setTimeout(checkEnd, Math.min(endMs(state.run) - elapsedMs(), 2 ** 31 - 1000) + 30);
+    if (msg) $('said').textContent = msg;
+    syncTimer();
+  }
+  function checkEnd() { if (phase() === 'running' && elapsedMs() >= endMs(state.run)) finish(false); }
+  function start() {
+    primeAudio();
+    state.run = { up: state.countUp, total: state.dur, base: 0, since: Date.now(), done: false };
+    after(state.countUp ? 'Counting up' : `Timer started: ${words(state.dur)}`);
+  }
+  function pause() { state.run.base = elapsedMs(); state.run.since = null; after('Paused'); }
+  function resume() { primeAudio(); state.run.since = Date.now(); after('Resumed'); }
+  function reset() { state.run = null; after('Reset'); }
+  // quiet: ended without anyone waiting on it (cut short by hand, or found already over on opening)
+  function finish(quiet) {
+    const r = state.run;
+    r.base = endMs(r); r.since = null; r.done = true;
+    after(r.up ? 'Stopped at 24 hours' : 'Time\'s up');
+    if (!r.up && !quiet) { chime(); try { if (navigator.vibrate) navigator.vibrate([250, 120, 250, 120, 500]); } catch (e) {} }
+  }
+  // + and − on a unit. Idle, they change the time loaded. During a countdown they change what is left:
+  // the time already counted stays as it is and the length of the timer moves with what is left.
+  function adjust(step) {
+    const r = state.run;
+    if (!r) { if (!state.countUp) { state.dur = clamp(state.dur + step, 0, MAX); save(); syncTimer(); } return; }
+    if (r.up || r.done) return;
+    const e = elapsedMs(), total = Math.min(MAX, r.total + step);
+    if (total * 1000 <= e) { r.total = Math.max(1, Math.ceil(e / 1000)); finish(true); return; }
+    r.total = total;
+    after();
+  }
+
+  /* ---------- screen awake, and the sound at the end ---------- */
+  // A timer is no use if the screen has gone dark, so it is kept awake while a count runs. A phone only
+  // grants this to a page in view, so it is asked for again whenever the page comes back.
+  let wake = null;
+  async function holdAwake(on) {
+    try {
+      if (on) {
+        if (!wake && 'wakeLock' in navigator && document.visibilityState === 'visible') {
+          wake = await navigator.wakeLock.request('screen');
+          wake.addEventListener('release', () => { wake = null; });
+        }
+      } else if (wake) { const w = wake; wake = null; await w.release(); }
+    } catch (e) { wake = null; }
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    checkEnd();
+    holdAwake(phase() === 'running');
+    dirty = true;
+  });
+  // The sound is made here, not played from a file: three pairs of rising notes. A browser only lets a
+  // page make sound after it has been touched, so the audio is woken on Start and Resume.
+  let audio = null;
+  function primeAudio() {
+    try {
+      const A = window.AudioContext || window.webkitAudioContext;
+      if (!A) return;
+      audio = audio || new A();
+      if (audio.state === 'suspended') audio.resume();
+    } catch (e) {}
+  }
+  // A count that was already running when the page opened has had no Start press to wake the audio, so
+  // any touch while it runs does it instead. Without one the end is silent: the browser allows no more.
+  document.addEventListener('pointerdown', () => { if (phase() === 'running') primeAudio(); }, { passive: true });
+  function chime() {
+    if (!state.sound || !audio) return;
+    try {
+      const t0 = audio.currentTime + 0.03;
+      [0, 0.55, 1.1].forEach(at => [[880, 0], [1318.5, 0.16]].forEach(([hz, off]) => {
+        const o = audio.createOscillator(), g = audio.createGain(), t = t0 + at + off;
+        o.type = 'sine'; o.frequency.value = hz;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+        o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + 0.36);
+      }));
+    } catch (e) {}
+  }
+
+  /* ---------- shapes ---------- */
+  const NPTS = 96;
+  function samplePoly(pts, n) {
+    const segs = []; let total = 0;
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i], b = pts[(i + 1) % pts.length];
+      const l = Math.hypot(b[0] - a[0], b[1] - a[1]); segs.push(l); total += l;
+    }
+    const out = []; let si = 0, acc = 0;
+    for (let k = 0; k < n; k++) {
+      const d = k / n * total;
+      while (si < segs.length - 1 && acc + segs[si] < d) { acc += segs[si]; si++; }
+      const a = pts[si], b = pts[(si + 1) % pts.length];
+      const u = segs[si] ? (d - acc) / segs[si] : 0;
+      out.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]);
+    }
+    return out;
+  }
+  // Rounded rectangle, starting at top centre and running clockwise
+  function rrPts(x, y, w, h, r) {
+    const out = [[x + w / 2, y]];
+    const arc = (cx, cy, a0) => { for (let j = 0; j <= 8; j++) { const a = a0 + j / 8 * Math.PI / 2; out.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); } };
+    out.push([x + w - r, y]); arc(x + w - r, y + r, -Math.PI / 2);
+    out.push([x + w, y + h - r]); arc(x + w - r, y + h - r, 0);
+    out.push([x + r, y + h]); arc(x + r, y + h - r, Math.PI / 2);
+    out.push([x, y + r]); arc(x + r, y + r, Math.PI);
+    return out;
+  }
+  const UNIT = {
+    box: samplePoly(rrPts(0.1, 0.1, 0.8, 0.8, 0.15), NPTS),
+    cross: samplePoly(rrPts(0.1, 0.1, 0.8, 0.8, 0.15), NPTS),
+  };
+  const NM = 320;
+  const UNITM = { box: samplePoly(rrPts(0.1, 0.1, 0.8, 0.8, 0.15), NM) };
+  UNITM.cross = UNITM.box;
+  const toPath = pts => { const p = new Path2D(); p.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) p.lineTo(pts[i][0], pts[i][1]); p.closePath(); return p; };
+  const PATHS = { box: toPath(UNIT.box), cross: toPath(UNIT.cross) };
+  const BOUNDS = { box: [0.1, 0.9], cross: [0.1, 0.9] };
+  // Cross-off mark: first stroke, then second stroke, as the unit passes. Both are drawn from the
+  // side time comes from toward the side it is going, the way a box fills or drains.
+  function drawX(x, y, w, h, f) {
+    const a = 0.3, b = 0.7, p1 = Math.min(1, f * 2), p2 = Math.max(0, f * 2 - 1);
+    ctx.beginPath();
+    ctx.moveTo(x + a * w, y + a * h); ctx.lineTo(x + (a + (b - a) * p1) * w, y + (a + (b - a) * p1) * h);
+    if (p2 > 0) { ctx.moveTo(x + a * w, y + b * h); ctx.lineTo(x + (a + (b - a) * p2) * w, y + (b - (b - a) * p2) * h); }
+    ctx.stroke();
+  }
+  const shapeFor = () => look() === 'cross' ? 'cross' : 'box';
+
+  /* ---------- colors ---------- */
+  let C = {};
+  function readColors() {
+    const cs = getComputedStyle(document.documentElement);
+    const g = n => cs.getPropertyValue(n).trim();
+    C = { ink: g('--ink'), pulse: g('--pulse'), bg: g('--bg'), muted: g('--muted'), line: g('--line') };
+  }
+  // One button per colour, made from the table so there is one list of them
+  const coloursEl = $('colours');
+  for (const k of Object.keys(COLOURS)) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'colour'; b.dataset.value = k; b.setAttribute('role', 'radio'); b.setAttribute('aria-label', k[0].toUpperCase() + k.slice(1));
+    coloursEl.appendChild(b);
+  }
+  function applyTheme() {
+    const root = document.documentElement;
+    if (state.theme === 'auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', state.theme);
+    const mode = state.theme === 'auto' ? (darkMQ.matches ? 'dark' : 'light') : state.theme;
+    root.style.setProperty('--pulse', COLOURS[state.colour][mode]);
+    readColors();
+    document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.content = C.bg; });
+    for (const b of coloursEl.children) {
+      const on = b.dataset.value === state.colour;
+      b.style.background = COLOURS[b.dataset.value][mode];
+      b.setAttribute('aria-checked', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1;
+    }
+    dirty = true;
+  }
+  let dirty = true;                                       // the picture needs drawing again
+  applyTheme();
+  darkMQ.addEventListener('change', applyTheme);
+  let FONT = fontStack();                                 // the chosen typeface, for everything drawn on the canvas
+  function applyFont() {
+    FONT = fontStack();
+    document.documentElement.style.setProperty('--font', FONT);
+    dirty = true;
+  }
+  applyFont();
+
+  /* ---------- geometry ---------- */
+  let W = 0, H = 0, dpr = 1;
+  function resize() {
+    const r = stage.getBoundingClientRect();
+    W = r.width; H = r.height;
+    dpr = Math.min(window.devicePixelRatio || 1, 3);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    dirty = true;
+  }
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const easeInOut = p => p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+
+  /* ---------- hours and minutes as rings, seconds as an hourglass ---------- */
+  // The picture is Time Alive's clock, counting a length of time instead of the day: hours and minutes
+  // as rings of boxes, and the seconds of the minute in progress as sand. The proportions are Time
+  // Alive's own (drawClock there), so the two apps look like one family.
+  const TAU = Math.PI * 2, K24 = TAU / 24 * 0.7, K60 = TAU / 60 * 0.76;  // ring cell size as a share of ring radius
+  const clamp01 = v => Math.max(0, Math.min(1, v));
+  function rrPath(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.arcTo(x + w, y, x + w, y + r, r);
+    ctx.lineTo(x + w, y + h - r); ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+    ctx.lineTo(x + r, y + h); ctx.arcTo(x, y + h, x, y + h - r, r);
+    ctx.lineTo(x, y + r); ctx.arcTo(x, y, x + r, y, r);
+    ctx.closePath();
+  }
+  // One ring cell, turned to face along the ring so that it drains or fills along the ring and its
+  // edge keeps moving the way time does. s is the visible box; drawShape's box fills 80% of its cell.
+  function ringCell(x, y, s, rot, kind, f, A) {
+    drawShape(x, y, s / 0.8, kind === 0 ? f : kind < 0 ? 1 : 0, kind === 0, A, 0, { rot });
+  }
+  // A ring with only some of its places taken. block: { place, kind, f } where kind is -1 for a unit
+  // that has passed, 0 for the one in progress (f of the way through) and 1 for one still to come.
+  function drawRing(cx, cy, R, n, s, blocks) {
+    for (const b of blocks) {
+      const a = -Math.PI / 2 + b.place / n * TAU;
+      ringCell(cx + R * Math.cos(a), cy + R * Math.sin(a), s, a + Math.PI / 2, b.kind, b.f, 1);
+    }
+  }
+
+  // Sixty squares of sand, simulated once for a whole minute and replayed against the clock.
+  // Each bulb is SHW columns either side of centre and SROWS rows deep. Row 0 is at the neck; rows widen
+  // by one column a side until they reach the chamber, then stay 2 * SHW + 1 wide. Ten rows hold 70
+  // squares, which leaves the top row free so the frame label never sits over sand.
+  const SHW = 4, SROWS = 10, SSTEP = 0.1, SROLL = 0.13, SLEAD = 0.13;   // SLEAD: head start the falling square gets before the sand above follows   // seconds per settling step in the top, per tumble in the bottom
+  const sandValid = (r, c) => r >= 0 && r < SROWS && Math.abs(c) <= Math.min(r, SHW);
+  const sandKey = (r, c) => r * 64 + c + 32;
+  const SAND = (() => {
+    // Bottom bulb: a square falls straight down and rests if it has three under it: the one below and
+    // the two diagonally below, with the glass and the floor counting as support. If a diagonal is open
+    // it tumbles into it and tries again. The result is a pyramid until the heap reaches the glass.
+    const B = new Set(), drops = [];
+    const held = (r, c) => !sandValid(r, c) || B.has(sandKey(r, c));
+    for (let k = 0; k < 60; k++) {
+      let r = 0, c = 0, fallTo = -1;
+      const rolls = [];
+      for (;;) {
+        while (sandValid(r + 1, c) && !B.has(sandKey(r + 1, c))) { r++; if (fallTo >= 0) rolls.push([r, c]); }
+        if (fallTo < 0) fallTo = r;
+        if (r === SROWS - 1) break;
+        const open = (k % 2 ? [1, -1] : [-1, 1]).filter(d => !held(r + 1, c + d));
+        if (!open.length) break;
+        r++; c += open[0]; rolls.push([r, c]);
+      }
+      B.add(sandKey(r, c));
+      drops.push({ rest: [r, c], fallTo, rolls });
+    }
+    // Top bulb: starts as the finished heap turned over, then loses the square at the neck every second.
+    // The same rule upside down: a square drops if the space below is free, otherwise into a free diagonal.
+    const T = new Map();
+    drops.forEach((d, id) => T.set(sandKey(d.rest[0], -d.rest[1]), { id, r: d.rest[0], c: -d.rest[1] }));
+    // alt flips every step and every second, so neither side of the glass empties ahead of the other
+    const step = (it, k) => {
+      const moves = [], alt = (it + k) % 2;
+      for (let r = 1; r < SROWS; r++) {
+        const w = Math.min(r, SHW);
+        for (let j = 0; j <= 2 * w; j++) {
+          const c = (j % 2 ? 1 : -1) * Math.ceil(j / 2) * (alt ? 1 : -1);        // centre outward, alternating the first side
+          const sq = T.get(sandKey(r, c));
+          if (!sq) continue;
+          const sides = c === 0 ? (alt ? [1, -1] : [-1, 1]) : [-Math.sign(c), Math.sign(c)];
+          const d = [0, ...sides].find(d => sandValid(r - 1, c + d) && !T.has(sandKey(r - 1, c + d)));
+          if (d === undefined) continue;
+          T.delete(sandKey(r, c)); moves.push({ id: sq.id, it, from: [r, c], to: [r - 1, c + d] });
+          sq.r = r - 1; sq.c = c + d; T.set(sandKey(sq.r, sq.c), sq);
+        }
+      }
+      return moves;
+    };
+    const seconds = [];
+    for (let k = 0; k < 60; k++) {
+      const start = [...T.values()].map(q => ({ id: q.id, r: q.r, c: q.c })), moves = new Map();
+      let it = 0;
+      const settle = () => { for (;;) { const mv = step(it, k); if (!mv.length) break; mv.forEach(m => { if (!moves.has(m.id)) moves.set(m.id, []); moves.get(m.id).push(m); }); it++; } };
+      if (k === 0) settle();                             // the slump after the flip
+      const slump = it, dropId = T.get(sandKey(0, 0)).id;
+      T.delete(sandKey(0, 0));
+      settle();
+      const stepDur = Math.min(SSTEP, 0.3 / Math.max(1, slump), (0.97 - SLEAD) / Math.max(1, it));
+      seconds.push({ start, moves, slump, delay: slump * stepDur, dropId, stepDur });
+    }
+    return { drops, seconds };
+  })();
+
+  // A closed outline through pts with each vertex rounded to its own radius
+  function roundedPath(pts, radii) {
+    const n = pts.length;
+    ctx.beginPath(); ctx.moveTo((pts[n - 1][0] + pts[0][0]) / 2, (pts[n - 1][1] + pts[0][1]) / 2);
+    for (let i = 0; i < n; i++) { const q = pts[(i + 1) % n]; ctx.arcTo(pts[i][0], pts[i][1], q[0], q[1], radii[i]); }
+    ctx.closePath();
+  }
+  // A frame label set level into a frame's top edge at (x, y)
+  function edgeLabel(x, y, text, strong, A, fs) {
+    if (fs < 6.5 || A <= 0.01) return;
+    ctx.save();
+    ctx.font = `500 ${fs}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const tw = ctx.measureText(text).width;
+    ctx.globalAlpha = A; ctx.fillStyle = C.bg; ctx.fillRect(x - tw / 2 - 4, y - fs * 0.62, tw + 8, fs * 1.24);
+    ctx.fillStyle = strong ? C.ink : C.muted; ctx.fillText(text, x, y + 0.5);
+    ctx.restore();
+  }
+  // The hourglass is the Seconds frame, and its outline carries the label.
+  // time: seconds into the minute in progress. One square drops each second; in second 59 the glass
+  // turns over, ready for the next minute. opt, for a timer:
+  //   last    this is the timer's final minute, so the glass does not turn over at the end of it
+  //   frozen  nothing is running: the sand sits where it is, with no square in the now colour
+  //   done    the timer has run out: every square has fallen
+  function drawHourglass(cx, cy, room, time, A, strong, opt) {
+    // The glass is derived from the sand and nothing in it is tuned by eye.
+    //   - A square fills BOXK of its cell, so two squares sit 1 - BOXK of a cell apart.
+    //   - The glass keeps one clearance from the sand everywhere, twice that gap: along the chamber
+    //     walls, at the flat ends and beside the slopes.
+    //   - Each bulb's rows step out one cell per row from the neck, so the slopes run at 45 degrees.
+    //     Beside a slope the sand's nearest point is a square's rounded corner, and the clearance is
+    //     kept from that curve. Where the slopes end up sets the width of the waist.
+    //   - Every bend has one radius: a square's own corner radius plus the clearance. A corner or a
+    //     shoulder therefore curves round the square that sits in it about the centre of that
+    //     square's own rounded corner.
+    const BOXK = 0.8, NECKK = 0.6, CLEARK = 2 * (1 - BOXK), CORNERK = 0.15;   // CORNERK: a square's corner radius, in cells (as PATHS.box)
+    const edgeK = (1 - BOXK) / 2;                                             // from a cell's edge to its square's
+    const wallK = SHW + BOXK / 2 + CLEARK, endK = NECKK / 2 + SROWS - edgeK + CLEARK;
+    const waistK = BOXK / 2 - (NECKK / 2 + edgeK) - 2 * CORNERK + (CLEARK + CORNERK) * Math.SQRT2;
+    const cs = room / Math.hypot(wallK, endK), s = cs * BOXK;
+    if (s < 1.2) return;
+    const neck = NECKK * cs;
+    const k = Math.min(59, Math.floor(time)), u = time - k;
+    const sec = SAND.seconds[k], drop = SAND.drops[k];
+    const topXY = (r, c) => [c * cs, -(neck / 2 + (r + 0.5) * cs)];
+    const botXY = (r, c) => [c * cs, neck / 2 + (r + 0.5) * cs];
+    // f: 0 for sand still to fall, 1 for sand fallen; the square in flight is the current second
+    const square = (x, y, now, f, sx = 1, sy = 1, rot = 0, al = 1) => drawShape(x, y, s / 0.8, f, now, A * al, 0, { rot, sx, sy, fade: true });
+
+    const still = !motionOn(), last = !!(opt && opt.last);
+    const flip = k === 59 && !still && !last ? clamp01((u - 0.3) / 0.7) : 0, turn = easeInOut(flip);
+    const xs = wallK * cs, yt = endK * cs, xw = waistK * cs, ys = xs - xw;
+    // The label keeps its place at the top and steps aside while the glass turns
+    const label = () => edgeLabel(cx, cy - yt, 'Seconds', strong > 0.5, A * Math.max(0, 1 - 4 * Math.min(flip, 1 - flip)), Math.min(11, cs * 1.3));
+    ctx.save();
+    ctx.translate(cx, cy); ctx.rotate(Math.PI * turn);
+
+    // The glass: a funnel from the neck out to the chamber wall, then straight up to a flat end
+    const rb = (CLEARK + CORNERK) * cs;
+    roundedPath([[-xs, -yt], [xs, -yt], [xs, -ys], [xw, 0], [xs, ys], [xs, yt], [-xs, yt], [-xs, ys], [-xw, 0], [-xs, -ys]],
+      new Array(10).fill(rb));
+    ctx.lineJoin = 'round';
+    ctx.globalAlpha = A; ctx.lineWidth = 1; ctx.strokeStyle = C.line; ctx.stroke();
+    if (strong > 0.01) { ctx.globalAlpha = A * strong; ctx.lineWidth = 1.25; ctx.strokeStyle = C.ink; ctx.stroke(); }
+
+    if (opt && (opt.frozen || opt.done)) {
+      if (opt.done) for (const d of SAND.drops) square(...botXY(...d.rest), false, 1);
+      else {
+        // a full glass is shown settled, as it is a moment after it turns over, not as the heap it was
+        for (const q of sec.start) {
+          let r = q.r, c = q.c;
+          for (const m of sec.moves.get(q.id) || []) if (m.it < sec.slump) { r = m.to[0]; c = m.to[1]; }
+          square(...topXY(r, c), false, 0);
+        }
+        for (let j = 0; j < k; j++) square(...botXY(...SAND.drops[j].rest), false, 1);
+      }
+      ctx.restore();
+      label();
+      return;
+    }
+
+    if (still) {
+      // Motion off: nothing travels. Each square fades out where it was and in where it belongs.
+      const x = clamp01(u / 0.35), swap = k === 59 && !last ? clamp01((u - 0.3) / 0.7) : 0;
+      for (const q of sec.start) {
+        if (q.id === sec.dropId) continue;
+        const mv = sec.moves.get(q.id);
+        if (mv) { square(...topXY(q.r, q.c), false, 0, 1, 1, 0, 1 - x); square(...topXY(...mv[mv.length - 1].to), false, 0, 1, 1, 0, x); }
+        else square(...topXY(q.r, q.c), false, 0);
+      }
+      for (let j = 0; j < k; j++) square(...botXY(...SAND.drops[j].rest), false, 1, 1, 1, 0, 1 - swap);
+      // this second's square leaves the neck and appears where it comes to rest
+      const nowFill = clamp01((u - 0.6) / 0.4);
+      square(...topXY(0, 0), true, nowFill, 1, 1, 0, (1 - x) * (1 - swap));
+      square(...botXY(...drop.rest), true, nowFill, 1, 1, 0, (k === 59 && !last ? x : clamp01((u - 0.3) / 0.3)) * (1 - swap));
+      // at the end of the minute the full glass fades in at the top as the pile fades out
+      if (swap > 0) for (const q of SAND.seconds[0].start) square(...topXY(q.r, q.c), false, 0, 1, 1, 0, swap);
+      ctx.restore();
+      label();
+      return;
+    }
+
+    // Top bulb: seconds still ahead, settling toward the neck
+    // Steps before the drop (the slump after a flip) run from the start of the second. Steps after it
+    // start once the falling square has cleared the neck, so nothing slides into it.
+    const began = it => it < sec.slump ? it * sec.stepDur : sec.delay + SLEAD + (it - sec.slump) * sec.stepDur;
+    let dropTop = null;
+    for (const q of sec.start) {
+      let r = q.r, c = q.c;
+      for (const m of sec.moves.get(q.id) || []) {
+        const pr = (u - began(m.it)) / sec.stepDur;
+        if (pr >= 1) { r = m.to[0]; c = m.to[1]; }
+        else { if (pr > 0) { const e = easeInOut(pr); r = lerp(m.from[0], m.to[0], e); c = lerp(m.from[1], m.to[1], e); } break; }
+      }
+      const [x, y] = topXY(r, c);
+      if (q.id === sec.dropId) { dropTop = [x, y]; if (u >= sec.delay) continue; }
+      square(x, y, false, 0);
+    }
+
+    // The dropping square: falls under gravity, squashes, then tumbles down the heap if it is not held
+    const y0 = topXY(0, 0)[1], yLand = botXY(drop.fallTo, 0)[1];
+    const G = 2 * (SROWS + 1) * cs / (0.42 * 0.42);        // the longest fall takes 0.42 s
+    const tLand = Math.sqrt(2 * (yLand - y0) / G);
+    const rollStep = Math.min(SROLL, ((k === 59 && !last ? 0.28 : 0.95) - sec.delay - tLand) / Math.max(1, drop.rolls.length));
+    const tf = u - sec.delay;
+    let dx = 0, dy = y0, sx = 1, sy = 1, spin = 0, landedFor = -1;
+    if (tf >= 0 && tf < tLand) { dy = y0 + 0.5 * G * tf * tf; sy = 1 + Math.min(0.45, G * tf / (cs * 90)); sx = 1 / Math.sqrt(sy); }
+    else if (tf >= tLand) {
+      landedFor = tf - tLand;
+      const ri = landedFor / rollStep, n = drop.rolls.length, i = Math.min(n, Math.floor(ri));
+      const from = i === 0 ? [drop.fallTo, 0] : drop.rolls[i - 1], to = i < n ? drop.rolls[i] : from;
+      const e = i < n ? ri - i : 0;                         // steady speed, so it reads as tumbling
+      [dx, dy] = botXY(lerp(from[0], to[0], e), lerp(from[1], to[1], e));
+      spin = (from[1] + (to[1] - from[1]) * e) * Math.PI / 2; // a quarter turn for every column it crosses
+      sy = 1 - 0.3 * Math.exp(-landedFor / 0.06); sx = 1 / Math.sqrt(sy); dy += s * (1 - sy) / 2;
+    }
+
+    // Bottom bulb: seconds already passed, with a shudder where the square lands.
+    // Turning the glass over makes the whole pile "ahead" again.
+    const pileFill = 1 - turn;
+    for (let j = 0; j < k; j++) {
+      const [r, c] = SAND.drops[j].rest;
+      let [x, y] = botXY(r, c);
+      if (landedFor >= 0 && landedFor < 0.4) {
+        const d = Math.hypot(c, r - drop.fallTo);
+        y += cs * 0.16 * Math.exp(-landedFor / 0.08) * Math.sin(landedFor * 55 - d * 0.9) / (1 + d * 0.6);
+      }
+      square(x, y, false, pileFill);
+    }
+    if (tf < 0) { if (dropTop) square(dropTop[0], dropTop[1], false, 0); }
+    else if (flip > 0) square(dx, dy, false, pileFill, sx, sy, spin);
+    else square(dx, dy, true, clamp01((u - 0.6) / 0.4), sx, sy, spin);
+    ctx.restore();
+    label();
+  }
+
+  // What the rings and the glass show at a moment.
+  //
+  // Counting down, a timer is cut up the way its own digits count: the odd seconds go first, then the
+  // odd minutes, then the whole hours. So 01:30:20 is a part hour of 30:20 and then one full hour, and
+  // that part hour is a part minute of 20 seconds and then thirty full minutes. A ring holds the unit in
+  // progress and the whole ones still to come, and nothing else: places the timer does not use are not
+  // drawn. The blocks END at the top, as a kitchen timer's dial does, so the last one is the box at
+  // twelve o'clock. A part unit is drawn as an ordinary unit already under way: twenty odd seconds are
+  // a sixty-second glass with twenty left in it.
+  //
+  // Counting up there is no length to cut, so every place is shown and the blocks START at the top.
+  // The hours ring is only drawn when there are hours to show.
+  function scene(now) {
+    const r = state.run, p = phase(), idle = p === 'idle', done = p === 'done';
+    const kind = (i, cur) => done ? -1 : idle ? 1 : Math.sign(i - cur);
+    if (r ? r.up : state.countUp) {
+      const e = r ? Math.min(elapsedMs(now) / 1000, UP_MAX) : 0, hi = Math.floor(e / 3600), mi = Math.floor(e % 3600 / 60);
+      return {
+        hours: e >= 3600 ? Array.from({ length: 24 }, (_, i) => ({ place: i, kind: kind(i, hi), f: e % 3600 / 3600 })) : null,
+        mins: Array.from({ length: 60 }, (_, i) => ({ place: i, kind: kind(i, mi), f: e % 60 / 60 })),
+        glass: { time: e % 60, frozen: idle, done, last: false },
+      };
+    }
+    const T = r ? r.total : state.dur, e = r ? Math.min(elapsedMs(now) / 1000, T) : 0;
+    if (!T) return { hours: null, mins: [], glass: { time: 0, frozen: true, done: false, last: true } };
+    // a part unit first, then whole ones; and where a run of n blocks sits when it ends on the top place
+    const cut = (len, unit) => [...(len % unit ? [len % unit] : []), ...new Array(Math.floor(len / unit)).fill(unit)];
+    const place = (i, n, of) => (of - n + i + 1) % of;
+    const hourLen = cut(T, 3600);
+    let t = e, hi = 0;                                    // t: seconds into the hour block in progress
+    while (hi < hourLen.length - 1 && t >= hourLen[hi]) t -= hourLen[hi++];
+    const minLen = cut(hourLen[hi], 60);
+    let s = t, mi = 0;                                    // s: seconds into the minute block in progress
+    while (mi < minLen.length - 1 && s >= minLen[mi]) s -= minLen[mi++];
+    return {
+      hours: T >= 3600 ? hourLen.map((d, i) => ({ place: place(i, hourLen.length, 24), kind: kind(i, hi), f: (3600 - d + t) / 3600 })) : null,
+      mins: minLen.map((d, i) => ({ place: place(i, minLen.length, 60), kind: kind(i, mi), f: (60 - d + s) / 60 })),
+      glass: { time: Math.min(59.999, 60 - minLen[mi] + s), frozen: idle, done, last: hi === hourLen.length - 1 && mi === minLen.length - 1 },
+    };
+  }
+
+  function draw(now) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    if (W < 10 || H < 10) return;
+    const sc = scene(now);
+    const cx = W / 2, cy = H / 2 + 2, D = Math.min(W, H) / 2 - 9, gp = D * 0.052, fs = Math.min(11, gp * 1.4);
+    const circle = r => { ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.globalAlpha = 1; ctx.lineWidth = 1; ctx.strokeStyle = C.line; ctx.stroke(); };
+    let room;
+    if (sc.hours) {
+      const fH = 0.76;                                    // hour cell size as a share of the largest that fits
+      const Rh = (D - gp) / (1 + fH * K24 / 2), sH = fH * K24 * Rh;
+      const R1 = Rh - sH / 2 - gp;                        // the Minutes frame
+      room = D * 0.585;                                   // room for the hourglass
+      const Rm = (R1 + room) / 2, sM = Math.min(K60 * Rm, R1 - room - 2 * gp);
+      circle(D); drawRing(cx, cy, Rh, 24, sH, sc.hours);
+      circle(R1); drawRing(cx, cy, Rm, 60, sM, sc.mins);
+      edgeLabel(cx, cy - D, 'Hours', false, 1, Math.min(fs, D * 0.11));
+      edgeLabel(cx, cy - R1, 'Minutes', false, 1, Math.min(fs, R1 * 0.11));
+    } else {
+      // no hours to show: the minutes take the outer ring and the glass grows into the room that leaves
+      const Rm = (D - gp) / (1 + K60 / 2), sM = K60 * Rm;
+      room = Rm - sM / 2 - gp * 1.3;
+      circle(D); drawRing(cx, cy, Rm, 60, sM, sc.mins);
+      edgeLabel(cx, cy - D, 'Minutes', false, 1, Math.min(fs, D * 0.11));
+    }
+    drawHourglass(cx, cy, room, sc.glass.time, 1, 1, sc.glass);
+  }
+
+  /* ---------- drawing ---------- */
+  // One unit of time, drawn in the chosen Shape. f: how much of it has passed, 0 to 1.
+  // Draining and filling are a box whose fill level follows f. Crossing off is an empty box with an X
+  // drawn across it stroke by stroke as it passes, and no fill at any stage.
+  // The level moves along the unit's own x axis, left to right, on every screen; opt.rot turns the unit,
+  // which is how the level follows a ring round. opt.fade changes its fill by fading rather than by
+  // level, as the sand does (and as everything does when Motion is Reduced);
+  // opt.sx and opt.sy squash it.
+  function drawShape(x, y, size, f, isCur, alpha, pulse, opt) {
+    if (size < 1.2 || alpha <= 0.01) return;
+    const scale = size * (pulse > 0 ? 1 + 0.12 * pulse : 1);
+    const col = isCur ? C.pulse : C.ink;
+    const sh = shapeFor(isCur);
+    const path = PATHS[sh];
+    const inv = state.invert;
+    // With Motion set to Reduced nothing wipes or draws itself: every unit fades from one state to the next
+    const still = !motionOn();
+    const rot = opt && opt.rot || 0, fade = still || !!(opt && opt.fade);
+    ctx.save();
+    ctx.translate(x, y);
+    if (rot) ctx.rotate(rot);
+    ctx.scale(scale * (opt && opt.sx || 1), scale * (opt && opt.sy || 1)); ctx.translate(-0.5, -0.5);
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = col;
+    const fl = sh === 'cross' ? 0 : (inv ? 1 - f : f);
+    const [y0, y1] = BOUNDS[sh], span = fl * (y1 - y0);
+    // the filled part runs along the unit's own x axis, in the direction time moves on every screen:
+    // the side time has not reached yet (draining) or the side it has passed (filling)
+    const filled = inv ? [y1 - span, 0, span, 1] : [y0, 0, span, 1];
+    if (fl > 0 && fl < 1) {
+      if (fade) { ctx.globalAlpha = alpha * fl; ctx.fill(path); ctx.globalAlpha = alpha; }
+      else { ctx.save(); ctx.clip(path); ctx.fillRect(...filled); ctx.restore(); }
+    }
+    if (sh === 'cross' && f > 0) {
+      ctx.save();
+      ctx.lineCap = 'round'; ctx.lineWidth = Math.max(0.17, 1.6 / scale);
+      ctx.strokeStyle = col;
+      if (still || (fade && !isCur)) { ctx.globalAlpha = alpha * f; drawX(0, 0, 1, 1, 1); } else drawX(0, 0, 1, 1, f);
+      ctx.restore();
+    }
+    ctx.lineWidth = Math.max(1, size * 0.075) / scale;
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = col;
+    if (pulse > 0.03) { ctx.shadowColor = C.pulse; ctx.shadowBlur = pulse * Math.min(20, size * 0.7) * dpr; }
+    ctx.globalAlpha = alpha * (isCur ? 1 : fade ? lerp(0.42, 1, sh === 'cross' ? f : fl) : fl > 0 || (sh === 'cross' && f > 0) ? 1 : 0.42);
+    if (fl >= 1) {
+      // A full box is one filled shape the size of the box plus its outline. Drawing fill and outline
+      // separately would overlap them, which shows as a rim once the box is faded.
+      const hw = ctx.lineWidth / 2;
+      rrPath(0.1 - hw, 0.1 - hw, 0.8 + 2 * hw, 0.8 + 2 * hw, 0.15 + hw); ctx.fill();
+    } else ctx.stroke(path);
+    ctx.restore();
+  }
+
+  /* ---------- the time, its buttons and the saved times ---------- */
+  const goBtn = $('go'), resetBtn = $('reset'), subEl = $('sub'), clockEl = $('clock'), presetsEl = $('presets');
+  const digitEls = [$('dH'), $('dM'), $('dS')], adjBtns = [...document.querySelectorAll('.adj')];
+  let shown = -1, editing = false;
+  const setText = (el, v) => { if (el.textContent !== v) el.textContent = v; };
+  function syncTime(now) {
+    const sec = shownSeconds(now);
+    if (sec === shown) return;
+    shown = sec;
+    parts(sec).forEach((v, i) => setText(digitEls[i], p2(v)));
+    const r = state.run;
+    $('spoken').textContent = !r ? (state.countUp ? 'Ready to count up' : `Timer set for ${words(sec)}`) : r.up ? `${words(sec)} counted` : `${words(sec)} remaining`;
+  }
+  function syncTimer() {
+    const p = phase(), r = state.run, up = r ? r.up : state.countUp, idle = p === 'idle';
+    shown = -1; syncTime(Date.now());
+    clockEl.classList.toggle('done', p === 'done' && !up);
+    subEl.innerHTML = up ? (idle ? 'counts up from zero' : p === 'done' ? '<b>stopped</b> at 24 hours' : '<b>counting up</b>')
+      : idle ? 'tap the time to type it'
+      : p === 'done' ? `<b>time's up</b> · ${fmt(r.total)}`
+      : `<b>remaining</b> of ${fmt(r.total)}`;
+    goBtn.textContent = p === 'running' ? 'Pause' : p === 'paused' ? 'Resume' : p === 'done' ? 'Start again' : 'Start';
+    goBtn.disabled = idle && !up && state.dur === 0;
+    // Reset keeps its place beside Start whether or not there is anything to reset, so that nothing
+    // appears under a thumb that has just pressed Start
+    resetBtn.disabled = idle;
+    adjBtns.forEach(b => { b.disabled = up || p === 'done'; });
+    digitEls.forEach(b => { b.disabled = !idle || up; });
+    renderPresets();
+    dirty = true;
+  }
+  goBtn.addEventListener('click', () => { const p = phase(); if (p === 'running') pause(); else if (p === 'paused') resume(); else start(); });
+  resetBtn.addEventListener('click', reset);
+  // A press changes a unit by one; holding the button down keeps going
+  for (const b of adjBtns) {
+    const step = +b.dataset.step;
+    let wait = 0, rep = 0;
+    const stop = () => { clearTimeout(wait); clearInterval(rep); };
+    b.addEventListener('pointerdown', () => { if (b.disabled) return; stop(); adjust(step); wait = setTimeout(() => { rep = setInterval(() => { if (b.disabled) stop(); else adjust(step); }, 90); }, 450); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(n => b.addEventListener(n, stop));
+    b.addEventListener('click', e => { if (e.detail === 0) adjust(step); });         // from the keyboard
+  }
+  digitEls.forEach(b => b.addEventListener('click', () => openSheet('set')));
+
+  // Saved times, always in order of length. In the row they load a time; being edited, each can be
+  // removed and "+ Add" opens the number pad to type a new one. Adding is its own action: it neither
+  // reads nor changes the time on the timer.
+  function renderPresets() {
+    const idle = phase() === 'idle';
+    presetsEl.hidden = state.run ? state.run.up : state.countUp;
+    presetsEl.classList.toggle('editing', editing);
+    presetsEl.textContent = '';
+    const bub = (text, cls, onClick) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'bub' + (cls ? ' ' + cls : ''); b.textContent = text; b.addEventListener('click', onClick); presetsEl.appendChild(b); return b; };
+    for (const sec of state.presets) {
+      if (editing) {
+        const b = bub(fmtShort(sec), '', () => { state.presets = state.presets.filter(v => v !== sec); save(); renderPresets(); });
+        b.setAttribute('aria-label', `Remove ${words(sec)}`);
+        const x = document.createElement('span'); x.className = 'x'; x.textContent = '×'; x.setAttribute('aria-hidden', 'true'); b.appendChild(x);
+      } else {
+        const b = bub(fmtShort(sec), '', () => { state.dur = sec; save(); syncTimer(); });
+        b.setAttribute('aria-label', words(sec)); b.setAttribute('aria-pressed', idle && state.dur === sec ? 'true' : 'false');
+        b.disabled = !idle;
+      }
+    }
+    if (editing) { bub('+ Add', 'add', () => openSheet('add')); bub('Done', 'act', () => { editing = false; renderPresets(); }); }
+    else bub('Edit', 'act', () => { editing = true; renderPresets(); }).setAttribute('aria-label', 'Edit the saved times');
+  }
+
+  /* ---------- the number pad ---------- */
+  // Digits fill in from the right, as on a microwave or Android's own timer: 2, 5, 0, 0 is 25:00.
+  const sheet = $('sheet'), sheetBack = $('sheetBack'), keysEl = $('keys'), typedEls = [$('tH'), $('tM'), $('tS')];
+  let sheetMode = null, typed = '', sheetFrom = null;
+  const typedSeconds = () => { const d = typed.padStart(6, '0'); return Math.min(MAX, +d.slice(0, 2) * 3600 + +d.slice(2, 4) * 60 + +d.slice(4, 6)); };
+  function showTyped() {
+    const d = typed.padStart(6, '0');
+    typedEls.forEach((el, i) => { el.textContent = d.slice(i * 2, i * 2 + 2); el.classList.toggle('empty', typed.length <= (2 - i) * 2); });
+    $('sheetOk').disabled = !typedSeconds();
+  }
+  function press(k) {
+    if (k === 'back') typed = typed.slice(0, -1);
+    else for (const ch of k) if (typed.length < 6 && !(typed === '' && ch === '0')) typed += ch;
+    showTyped();
+  }
+  for (const k of ['1', '2', '3', '4', '5', '6', '7', '8', '9', '00', '0', 'back']) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = k === 'back' ? '⌫' : k;
+    if (k === 'back') b.setAttribute('aria-label', 'Delete');
+    b.addEventListener('click', () => press(k));
+    keysEl.appendChild(b);
+  }
+  function openSheet(mode) {
+    if (mode === 'set' && (phase() !== 'idle' || state.countUp)) return;
+    sheetMode = mode; typed = ''; sheetFrom = document.activeElement;
+    $('sheetTitle').textContent = mode === 'add' ? 'Add a saved time' : 'Set the time';
+    $('sheetOk').textContent = mode === 'add' ? 'Add' : 'Set';
+    sheet.hidden = sheetBack.hidden = false;
+    showTyped(); sheet.focus();
+  }
+  function closeSheet() {
+    sheet.hidden = sheetBack.hidden = true; sheetMode = null;
+    if (sheetFrom && sheetFrom.isConnected) sheetFrom.focus();
+  }
+  function takeTyped() {
+    const v = typedSeconds();
+    if (!v) return;
+    if (sheetMode === 'add') { if (!state.presets.includes(v)) state.presets = [...state.presets, v].sort((a, b) => a - b); }
+    else if (phase() === 'idle') state.dur = v;
+    save(); closeSheet(); syncTimer();
+  }
+  $('sheetOk').addEventListener('click', takeTyped);
+  $('sheetCancel').addEventListener('click', closeSheet);
+  sheetBack.addEventListener('click', closeSheet);
+  sheet.addEventListener('keydown', e => {
+    if (/^[0-9]$/.test(e.key)) press(e.key);
+    else if (e.key === 'Backspace') press('back');
+    else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') takeTyped();
+    else if (e.key === 'Escape') { e.stopPropagation(); closeSheet(); }
+    else return;
+    if (e.key !== 'Enter') e.preventDefault();
+  });
+
+  /* ---------- frame loop ---------- */
+  // While a count runs the picture is drawn every frame, because the sand is always moving. Otherwise it
+  // is only drawn when something has changed.
+  const panel = $('settings');
+  function frame() {
+    const now = Date.now();
+    if (phase() === 'running' && elapsedMs(now) >= endMs(state.run)) finish(false);
+    syncTime(now);
+    if (!panel.hidden) drawLooks();
+    if (dirty || phase() === 'running') { dirty = false; draw(now); }
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- settings ---------- */
+  document.querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const k = seg.dataset.setting;
+    state[k] = k === 'motion' ? b.dataset.value === 'full' : b.dataset.value;
+    save(); syncUI();
+  }));
+  const setColour = k => { state.colour = k; save(); applyTheme(); };
+  coloursEl.addEventListener('click', e => { const b = e.target.closest('.colour'); if (b) setColour(b.dataset.value); });
+  coloursEl.addEventListener('keydown', e => {
+    const d = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
+    if (!d) return;
+    e.preventDefault(); e.stopPropagation();
+    const keys = Object.keys(COLOURS), k = keys[(keys.indexOf(state.colour) + d + keys.length) % keys.length];
+    setColour(k); coloursEl.querySelector('[aria-checked="true"]').focus();
+  });
+  // Changing between counting down and counting up starts afresh: a count under way belongs to the other kind
+  $('countUp').addEventListener('click', () => { state.countUp = !state.countUp; state.run = null; editing = false; after(); syncUI(); });
+  $('sound').addEventListener('click', () => { state.sound = !state.sound; if (state.sound) primeAudio(); save(); syncUI(); });
+  // Every setting back to a fresh install's. The saved times and the time loaded are kept.
+  $('resetAll').addEventListener('click', () => {
+    Object.assign(state, DEFAULTS);
+    if (state.run && state.run.up) state.run = null;
+    after(); syncUI();
+  });
+  // The three Shape choices, each shown as passed, now and ahead. The middle one runs through a whole
+  // unit every second, so each choice explains itself.
+  const lookBtns = [...document.querySelectorAll('.look')];
+  lookBtns.forEach(bt => bt.addEventListener('click', () => { state.shape = bt.dataset.value; save(); syncUI(); }));
+  function drawLooks() {
+    const f = (Date.now() % 1000) / 1000, main = ctx, w = 132, h = 36;
+    for (const bt of lookBtns) {
+      const cvs = bt.firstElementChild;
+      if (cvs.width !== Math.round(w * dpr)) { cvs.width = Math.round(w * dpr); cvs.height = Math.round(h * dpr); }
+      ctx = cvs.getContext('2d'); lookOverride = bt.dataset.value;
+      try {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+        drawShape(22, h / 2, 40, 1, false, 1, 0); drawShape(w / 2, h / 2, 40, f, true, 1, 0); drawShape(w - 22, h / 2, 40, 0, false, 1, 0);
+      } finally { ctx = main; lookOverride = null; }
+    }
+  }
+  reduceMQ.addEventListener('change', syncUI);
+
+  const menuBtn = $('menuBtn');
+  function setMenu(open) {
+    panel.hidden = !open;
+    menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) panel.focus();
+  }
+  menuBtn.addEventListener('click', () => setMenu(panel.hidden));
+  document.addEventListener('pointerdown', e => {
+    if (!panel.hidden && !panel.contains(e.target) && !menuBtn.contains(e.target)) setMenu(false);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (!sheet.hidden) closeSheet();
+    else if (!panel.hidden) { setMenu(false); menuBtn.focus(); }
+  });
+
+  function syncUI() {
+    document.querySelectorAll('.seg').forEach(seg => {
+      const val = seg.dataset.setting === 'motion' ? (motionOn() ? 'full' : 'reduced') : state[seg.dataset.setting];
+      seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.value === val ? 'true' : 'false'));
+    });
+    $('countUp').setAttribute('aria-checked', state.countUp ? 'true' : 'false');
+    $('sound').setAttribute('aria-checked', state.sound ? 'true' : 'false');
+    lookBtns.forEach(bt => bt.setAttribute('aria-checked', bt.dataset.value === state.shape ? 'true' : 'false'));
+    applyTheme();
+    applyFont();
+    syncTimer();
+  }
+
+  new ResizeObserver(resize).observe(stage);
+  resize();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { dirty = true; });
+  // A count that was running when the page was last open carries on from the clock. If it ran out in
+  // the meantime it is shown as finished, without the sound: nobody was waiting on it.
+  if (phase() === 'running' && elapsedMs() >= endMs(state.run)) finish(true);
+  syncUI();
+  after();
+  requestAnimationFrame(frame);
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+</script>
+</body>
+</html>
