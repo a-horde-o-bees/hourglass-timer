@@ -18,7 +18,7 @@ Set a time in any of three ways: press a saved time, press + or − above and be
 
 When the time runs out the digits turn to the now colour, a sound plays and the phone vibrates if it can. Start again runs the same timer once more.
 
-Saved times are bubbles in one row; swipe it sideways for the rest. They are always in order of length. The last bubble is Edit: the bubbles then wrap so all can be seen, each gets an × to remove it, and + Add opens the number pad to type a new one.
+Saved times are bubbles in one row; swipe it sideways for the rest. A fresh install has four: one, five and fifteen minutes, and an hour. They are always in order of length. The last bubble is Edit: the bubbles then wrap so all can be seen, each gets an × to remove it, and + Add opens the number pad to type a new one.
 
 Settings are in the ⋯ menu, in this order: timer (Countdown or Count-up), appearance (Auto, Light or Dark), colour (the now colour, one of eight), sound, typeface, motion, and Reset to Defaults. Reset to Defaults returns every setting to a fresh install's; the saved times and the time loaded are kept.
 
