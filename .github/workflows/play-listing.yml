@@ -37,7 +37,8 @@ jobs:
     timeout-minutes: 10
     env:
       PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-      PLAY_ICON: public/icons/icon-512.png
+      # The store icon is not sent yet: public/icons still holds Time Alive's as a placeholder.
+      # Put this line back when the app has its own:  PLAY_ICON: public/icons/icon-512.png
     steps:
       - uses: actions/checkout@v5
 

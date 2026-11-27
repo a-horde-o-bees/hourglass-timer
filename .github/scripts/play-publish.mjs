@@ -186,7 +186,8 @@ async function listing() {
     .map(f => join(dir, 'screenshots', f));
   if (shots.length < 2 || shots.length > 8) throw new Error(`Play needs 2 to 8 phone screenshots; found ${shots.length}.`);
   const images = [
-    ['icon', [process.env.PLAY_ICON]],
+    // the icon is sent only when the workflow names one, so a placeholder need not reach the store
+    ...(process.env.PLAY_ICON ? [['icon', [process.env.PLAY_ICON]]] : []),
     ['featureGraphic', [join(dir, 'feature-graphic.png')]],
     ['phoneScreenshots', shots],
   ];
