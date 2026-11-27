@@ -23,7 +23,7 @@ not_found_handling = "404-page"
 #   2. The upload key, which signs an APK installed straight onto a phone.
 #      It is the same upload key as Time Alive's.
 ANDROID_PACKAGE = "io.github.ahordeobees.hourglasstimer"
-ANDROID_FINGERPRINTS = "42:B4:81:42:D5:A9:EE:F5:21:CA:92:41:79:EA:14:29:BE:47:A0:6A:E9:20:8D:E1:65:3E:9C:D7:BD:D4:9E:8C"
+ANDROID_FINGERPRINTS = "56:83:CB:E2:CD:41:41:6F:0F:EF:CC:A5:02:46:16:76:3A:A9:07:8C:81:30:83:63:9D:5A:4C:E5:6D:16:15:50,42:B4:81:42:D5:A9:EE:F5:21:CA:92:41:79:EA:14:29:BE:47:A0:6A:E9:20:8D:E1:65:3E:9C:D7:BD:D4:9E:8C"
 
 # Branch previews need their own copy of the vars. They stay empty on purpose:
 # a preview lives at a different address, and the Play app must only ever be
