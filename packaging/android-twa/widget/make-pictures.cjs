@@ -94,8 +94,10 @@ for (let k = 0; k <= 60; k++) {
 }
 
 /* ---------- the seconds ring ---------- */
-// Second j of the minute sits at place j + 1, so the last second is at the top, where a countdown ends.
-const secAt = j => { const a = -Math.PI / 2 + ((j + 1) % 60) / 60 * TAU; return [C + RS * Math.cos(a), C + RS * Math.sin(a), a + Math.PI / 2]; };
+// The seconds run clockwise from the top and are taken away anticlockwise, as the minutes are: second j
+// of the minute sits at place 59 - j, so the last second is at the top. Each box faces back along the
+// ring, so that what is left of the one in progress is on its anticlockwise side.
+const secAt = j => { const a = -Math.PI / 2 + (59 - j) / 60 * TAU; return [C + RS * Math.cos(a), C + RS * Math.sin(a), a - Math.PI / 2]; };
 const sr = SS * 0.1875, sw = Math.max(1000 / 320, SS * 0.09375);
 for (let k = 0; k < 60; k++) {
   let ahead = '', passed = '';
@@ -113,7 +115,7 @@ for (let k = 0; k < 60; k++) {
 const MINUTE_STEPS = 6;                                        // as TimerWidget.MINUTE_STEPS: one every ten seconds
 const mr = SM * 0.1875, mw = Math.max(1000 / 320, SM * 0.09375);
 for (let place = 0; place < 60; place++) {
-  const a = -Math.PI / 2 + place / 60 * TAU, x = C + RM * Math.cos(a), y = C + RM * Math.sin(a), turn = a + Math.PI / 2;
+  const a = -Math.PI / 2 + place / 60 * TAU, x = C + RM * Math.cos(a), y = C + RM * Math.sin(a), turn = a - Math.PI / 2;   // facing back along the ring, as TimerRenderer.ringBox
   for (let k = 0; k < MINUTE_STEPS; k++) {
     const f = (k + 0.5) / MINUTE_STEPS;
     drawable(`tw_minute_${two(place)}_${k}`, `the minute in progress at place ${place}, ${Math.round(f * 100)}% gone`, part(rest(x, y, SM, mr, turn, f), WHITE) + part(square(x, y, SM, mr, turn), line(mw)));

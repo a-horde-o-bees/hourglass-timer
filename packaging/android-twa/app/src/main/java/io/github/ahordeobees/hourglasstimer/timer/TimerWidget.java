@@ -101,7 +101,7 @@ public abstract class TimerWidget extends AppWidgetProvider {
         // The box of the minute in progress drains through six pictures, one every ten seconds. There is a
         // set of them for each place on the ring; each redraw gives the flipper the set for the box's place
         // and puts it back in step.
-        int place = TimerRenderer.Scene.place(sc.minuteNow, sc.minutes, 60);
+        int place = TimerRenderer.Scene.place(sc.minuteNow, sc.minutes);
         for (int k = 0; k < MINUTE_STEPS; k++) {
             int picture = idOf(context, "widget_minute_%02d", k);
             views.setImageViewResource(picture, context.getResources().getIdentifier(String.format(Locale.US, "tw_minute_%02d_%d", place, k), "drawable", context.getPackageName()));

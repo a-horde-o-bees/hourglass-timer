@@ -9,8 +9,9 @@ import android.graphics.RectF;
 /**
  * Draws a timer widget's rings, by the rules the app draws its own with (scene and draw in
  * public/index.html). A countdown drains: time ahead is full, time passed is empty and faint, and the
- * unit in progress is part full, in the now colour. Its boxes end at the top of a ring, like a kitchen
- * timer, and places the timer does not use are not drawn.
+ * unit in progress is part full, in the now colour. Its boxes start at the top of a ring and run
+ * clockwise, and are taken away anticlockwise, so the last one left is at the top. Places the timer
+ * does not use are not drawn; each ring runs in a track, a circle either side of it.
  *
  * What moves between the widget's own redraws is not drawn here while a countdown runs: the box of the
  * minute in progress, the sand and the seconds ring are pictures the home screen steps through by
@@ -31,12 +32,13 @@ final class TimerRenderer {
         static final int[] LIGHT = {0xFA001C, 0xDC6700, 0xBB9700, 0x009C00, 0x0095A1, 0x0072F6, 0x8A38FF, 0xF50088};
         static final int[] DARK = {0xFF413C, 0xFF7800, 0xFECF00, 0x00FF00, 0x00E5F7, 0x4390FF, 0xA37AFF, 0xFF4298};
         static final int COUNT = 8, DEFAULT = 0;     // red is the default, as in the app
-        final int bg, ink, muted, now;
+        final int bg, ink, muted, line, now;
 
         Palette(boolean dark, int colour) {
             bg = dark ? 0xFF171717 : 0xFFEFEFEF;
             ink = dark ? 0xFFE9E9E9 : 0xFF2A2A2A;
             muted = dark ? 0xFF9E9E9E : 0xFF6A6A6A;
+            line = dark ? 0xFF3E3E3E : 0xFFD1D1D1;
             now = 0xFF000000 | (dark ? DARK : LIGHT)[colour >= 0 && colour < COUNT ? colour : DEFAULT];
         }
     }
@@ -47,14 +49,14 @@ final class TimerRenderer {
      * sums as make-pictures.cjs). With an hours ring outside it, all of that is shrunk by `q` to fit inside.
      */
     static final class Sizes {
-        final float c, d, gp, rh, sh, q;
+        final float c, d, gp, g, rh, sh, q;
         private final float rm0, sm0, inner0, rs0, ss0, free0;
 
         Sizes(int size, boolean hours) {
             c = size / 2f;
             d = size / 2f - size * 0.012f;
             gp = d * 0.052f;
-            float g = d * 0.062f;
+            g = d * 0.062f;
             rm0 = (float) ((d - gp) / (1 + K60 / 2));
             sm0 = (float) (K60 * rm0);
             inner0 = rm0 - sm0 / 2 - gp * 1.3f;
@@ -72,6 +74,8 @@ final class TimerRenderer {
         float rs() { return rs0 * q; }        // the seconds ring, and its boxes
         float ss() { return ss0 * q; }
         float free() { return free0 * q; }    // the room inside the seconds ring, where the time goes
+        float track() { return (rm0 - sm0 / 2 - g / 2) * q; }   // the circle inside the minutes ring
+        float between() { return rh - sh / 2 - g / 2; }          // the circle between the hours and the minutes
     }
 
     /**
@@ -108,8 +112,8 @@ final class TimerRenderer {
             second = whole == 0 ? 0 : (int) Math.min(59, Math.floor(60 - min + s));
         }
 
-        /** Where box i of n sits on a ring of `of` places, when the last of them is at the top. */
-        static int place(int i, int n, int of) { return ((of - n + i + 1) % of + of) % of; }
+        /** Where box i of n sits, counting clockwise from the top: the first to go is the furthest round, the last is at the top. */
+        static int place(int i, int n) { return n - 1 - i; }
 
         /** -1 for a box that has passed, 0 for the one in progress, 1 for one still to come. */
         int kind(int i, int now) { return state == Timers.DONE ? -1 : state == Timers.IDLE ? 1 : Integer.signum(i - now); }
@@ -122,17 +126,25 @@ final class TimerRenderer {
         Sizes z = new Sizes(size, sc.hours > 0);
         float hair = Math.max(1f, size / 320f);           // the app's one-pixel line, at this picture's scale
         boolean live = sc.state == Timers.RUNNING;
-        for (int i = 0; i < sc.hours; i++) ringBox(canvas, p, z.c, z.rh, Scene.place(i, sc.hours, 24), 24, z.sh, sc.kind(i, sc.hourNow), sc.hourGone, hair);
+        // the tracks: a circle outside everything, one inside the minutes, and one between the two rings
+        Paint track = new Paint(Paint.ANTI_ALIAS_FLAG);
+        track.setStyle(Paint.Style.STROKE);
+        track.setStrokeWidth(hair);
+        track.setColor(p.line);
+        canvas.drawCircle(z.c, z.c, z.d, track);
+        canvas.drawCircle(z.c, z.c, z.track(), track);
+        if (sc.hours > 0) canvas.drawCircle(z.c, z.c, z.between(), track);
+        for (int i = 0; i < sc.hours; i++) ringBox(canvas, p, z.c, z.rh, Scene.place(i, sc.hours), 24, z.sh, sc.kind(i, sc.hourNow), sc.hourGone, hair);
         for (int i = 0; i < sc.minutes; i++) {
             int kind = sc.kind(i, sc.minuteNow);
             if (kind == 0 && live) continue;
-            ringBox(canvas, p, z.c, z.rm(), Scene.place(i, sc.minutes, 60), 60, z.sm(), kind, sc.minuteGone, hair);
+            ringBox(canvas, p, z.c, z.rm(), Scene.place(i, sc.minutes), 60, z.sm(), kind, sc.minuteGone, hair);
         }
         if (face == DIGITS && !live) {
-            // every second of the minute has a place; those before the one it stands at have gone
+            // every second of the minute has a place, the last of them at the top; those before the one it stands at have gone
             for (int j = 0; j < 60; j++) {
                 int kind = sc.state == Timers.DONE ? -1 : j < sc.second ? -1 : j > sc.second ? 1 : sc.state == Timers.PAUSED ? 0 : 1;
-                ringBox(canvas, p, z.c, z.rs(), (j + 1) % 60, 60, z.ss(), kind, 0.5f, hair);
+                ringBox(canvas, p, z.c, z.rs(), 59 - j, 60, z.ss(), kind, 0.5f, hair);
             }
         }
         return bitmap;
@@ -140,7 +152,8 @@ final class TimerRenderer {
 
     private static void ringBox(Canvas canvas, Palette p, float c, float r, int place, int of, float s, int kind, float gone, float hair) {
         double a = -Math.PI / 2 + place / (double) of * TAU;
-        box(canvas, p, c + r * (float) Math.cos(a), c + r * (float) Math.sin(a), s, (float) Math.toDegrees(a) + 90, kind, gone, hair);
+        // turned to face back along the ring, so that what is left of a draining box is on its anticlockwise side
+        box(canvas, p, c + r * (float) Math.cos(a), c + r * (float) Math.sin(a), s, (float) Math.toDegrees(a) - 90, kind, gone, hair);
     }
 
     /** One box, draining: full while ahead, empty and faint once passed, and in between the part time has not reached. */

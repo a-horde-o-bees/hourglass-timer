@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Made by make-pictures.cjs: the minute in progress at place 46, 8% gone. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="200dp" android:height="200dp" android:viewportWidth="1000" android:viewportHeight="1000">
-    <path android:pathData="M38.4,466.3L41.1,440.6A6.6,6.6 0 0 1 48.4,434.7L70.4,437A6.6,6.6 0 0 1 76.3,444.3L73.6,470z" android:fillColor="#FFFFFF" />
-    <path android:pathData="M38.8,462.6L41.1,440.6A6.6,6.6 0 0 1 48.4,434.7L70.4,437A6.6,6.6 0 0 1 76.3,444.3L74,466.3A6.6,6.6 0 0 1 66.7,472.3L44.7,469.9A6.6,6.6 0 0 1 38.8,462.6z" android:strokeColor="#FFFFFF" android:strokeWidth="3.3" android:strokeLineJoin="round" />
+    <path android:pathData="M76.7,440.7L74,466.3A6.6,6.6 0 0 1 66.7,472.3L44.7,469.9A6.6,6.6 0 0 1 38.8,462.6L41.5,437z" android:fillColor="#FFFFFF" />
+    <path android:pathData="M76.3,444.3L74,466.3A6.6,6.6 0 0 1 66.7,472.3L44.7,469.9A6.6,6.6 0 0 1 38.8,462.6L41.1,440.6A6.6,6.6 0 0 1 48.4,434.7L70.4,437A6.6,6.6 0 0 1 76.3,444.3z" android:strokeColor="#FFFFFF" android:strokeWidth="3.3" android:strokeLineJoin="round" />
 </vector>

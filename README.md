@@ -10,7 +10,7 @@ It is a web app, and an Android package round it for Google Play that adds what 
 
 - **The time** is at the top, centred over the picture, as hours, minutes and seconds.
 - **The glass** is the seconds of the minute in progress. A square of sand falls each second, and the glass turns over when the minute ends.
-- **The rings** are minutes and, when the timer is an hour or longer, hours. A countdown's boxes start full and drain as their minute or hour passes; counting up, they start empty and fill. The one in progress is in the now colour.
+- **The rings** are minutes and, when the timer is an hour or longer, hours. The boxes run clockwise from the top. A countdown's boxes start full and are taken away anticlockwise, so the last one left is at the top; counting up, they start empty and fill clockwise. The one in progress is in the now colour. Each ring runs in a track, a thin circle either side of it.
 
 ## Using it
 
@@ -18,7 +18,7 @@ Set a time in any of three ways: press a saved time, press + or − above and be
 
 When the time runs out the digits turn to the now colour, a sound plays and the phone vibrates if it can. Start again runs the same timer once more.
 
-Saved times are bubbles in one row; swipe it sideways for the rest. A fresh install has four: one, five and fifteen minutes, and an hour. They are always in order of length. The last bubble is Edit: the bubbles then wrap so all can be seen, each gets an × to remove it, and + Add opens the number pad to type a new one.
+Saved times are bubbles in one row; swipe it sideways for the rest. A fresh install has four: one, five and fifteen minutes, and an hour. When there are more than fit, an arrow at an end of the row says there are more that way; the arrows are signs, not buttons. They are always in order of length. The last bubble is Edit: the bubbles then wrap so all can be seen, each gets an × to remove it, and + Add opens the number pad to type a new one.
 
 Settings are in the ⋯ menu, in this order: timer (Countdown or Count-up), appearance (Auto, Light or Dark), colour (the now colour, one of eight), sound, typeface, motion, and Reset to Defaults. Reset to Defaults returns every setting to a fresh install's; the saved times and the time loaded are kept.
 
@@ -30,11 +30,13 @@ Settings are in the ⋯ menu, in this order: timer (Countdown or Count-up), appe
 
 **The hours ring is only there when there are hours.** For a timer under an hour the minutes take the outer ring and the glass grows into the room that leaves, so the part that matters is larger.
 
-**A countdown's boxes end at the top, like a kitchen timer.** A 25-minute timer fills the last 25 places of the ring and finishes at twelve o'clock. Places the timer does not use are not drawn at all: the length of the arc is then the length of the timer. Ghost boxes in the unused places were mocked up and dropped, because a ghost and a box not yet reached looked alike.
+**The boxes run clockwise from the top, and a countdown takes them away anticlockwise.** A 25-minute timer fills the first 25 places of the ring, the way a clock's numbers run; the box furthest round goes first and the last one left is at twelve o'clock. Counting up adds them in the same direction they were laid out. (The first version ended the run at the top instead, so the boxes stretched back anticlockwise from twelve; it read as a ring wound the wrong way.) Places the timer does not use are not drawn at all: the length of the arc is then the length of the timer. Ghost boxes in the unused places were mocked up and dropped, because a ghost and a box not yet reached looked alike.
+
+**Each ring runs in a track.** A circle is drawn either side of a ring: outside the hours, between hours and minutes, and between the minutes and the glass. A short timer has one or two boxes, and without the track they floated above the glass with nothing to say they were part of a ring.
 
 **The odd parts go first, as the digits do.** A timer of 01:30:20 counts off its 20 seconds, then its 30 minutes, then its hour. A ring holds the unit in progress and the whole ones still to come, so that timer shows two hour boxes: the part hour under way and one full hour. A part unit is drawn as an ordinary one already under way: the twenty odd seconds are a sixty-second glass with twenty left in the top.
 
-**Counting up is the Timer setting's other choice.** It runs from zero with no end and no alarm, like a stopwatch. With nothing to set, the + and − buttons are not shown. There is no length to cut up, so every place on the ring is shown and the boxes start at the top. The hours ring appears once an hour has passed, and the count stops at twenty-four hours, where the ring is full.
+**Counting up is the Timer setting's other choice.** It runs from zero with no end and no alarm, like a stopwatch. With nothing to set, the + and − buttons are not shown. There is no length to cut up, so every place on the ring is shown and the boxes fill clockwise from the top. The hours ring appears once an hour has passed, and the count stops at twenty-four hours, where the ring is full.
 
 **The time is centred, with + and − on each unit.** The buttons sit above and below the unit they change, which is where a hand goes to set a time that is not in the saved list. Tapping the digits opens a number pad whose digits fill in from the right, as on Android's own timer: 2, 5, 0, 0 is 25:00.
 
