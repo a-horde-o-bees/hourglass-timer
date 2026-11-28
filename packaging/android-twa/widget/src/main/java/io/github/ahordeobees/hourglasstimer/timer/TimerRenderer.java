@@ -13,20 +13,16 @@ import android.graphics.RectF;
  * clockwise, and are taken away anticlockwise, so the last one left is at the top. Places the timer
  * does not use are marked with a dot each, so the ring is whole however short the timer.
  *
- * What moves between the widget's own redraws is not drawn here while a countdown runs: the box of the
- * minute in progress, the sand and the seconds ring are pictures the home screen steps through by
- * itself (make-pictures.cjs). When nothing is running they stand still, and are drawn here or shown as
- * one still picture.
+ * The box of the minute in progress is not drawn here while a countdown runs: it is one of six pictures
+ * (make-pictures.cjs) that TimerWidget steps through, one every ten seconds. When nothing is running it
+ * stands still, and is drawn here.
  */
 final class TimerRenderer {
-    static final int GLASS = 0, DIGITS = 1;            // the Hourglass timer and the Digital timer
-
     private static final double TAU = Math.PI * 2, K24 = TAU / 24 * 0.7, K60 = TAU / 60 * 0.76;
     private static final float HOUR_CELL = 0.76f;      // an hour box's size as a share of the largest that fits
     // The dot in a place the timer does not use: its radius as a share of a box, and how strongly it is drawn.
     // Larger than the app's (0.15), because a widget is small and the dots have to read at that size.
     private static final float GHOST = 0.2f, GHOST_ALPHA = 0.3f;
-    static final float GLASS_UP = 0.16f, TIME_DOWN = 0.78f, TIME_SIZE = 0.105f;   // the glass a little high, the time beneath it
 
     private TimerRenderer() {}
 
@@ -54,7 +50,7 @@ final class TimerRenderer {
      */
     static final class Sizes {
         final float c, d, gp, rh, sh, q;
-        private final float rm0, sm0, inner0, rs0, ss0, free0;
+        private final float rm0, sm0, free0;
 
         Sizes(int size, boolean hours) {
             c = size / 2f;
@@ -63,10 +59,7 @@ final class TimerRenderer {
             float g = d * 0.062f;
             rm0 = (float) ((d - gp) / (1 + K60 / 2));
             sm0 = (float) (K60 * rm0);
-            inner0 = rm0 - sm0 / 2 - gp * 1.3f;
-            rs0 = (float) ((rm0 - sm0 / 2 - g) / (1 + 0.9 * K60 / 2));
-            ss0 = (float) (0.9 * K60 * rs0);
-            free0 = rs0 - ss0 / 2 - g;
+            free0 = rm0 - sm0 / 2 - g;
             rh = (float) ((d - gp) / (1 + HOUR_CELL * K24 / 2));
             sh = (float) (HOUR_CELL * K24 * rh);
             q = hours ? (float) ((rh - sh / 2 - g) / (1 + K60 / 2)) / rm0 : 1;
@@ -74,10 +67,7 @@ final class TimerRenderer {
 
         float rm() { return rm0 * q; }        // the minutes ring, and its boxes
         float sm() { return sm0 * q; }
-        float inner() { return inner0 * q; }  // the room inside the minutes ring, where the glass goes
-        float rs() { return rs0 * q; }        // the seconds ring, and its boxes
-        float ss() { return ss0 * q; }
-        float free() { return free0 * q; }    // the room inside the seconds ring, where the time goes
+        float free() { return free0 * q; }    // the room inside the minutes ring, where the time goes
     }
 
     /**
@@ -122,7 +112,7 @@ final class TimerRenderer {
     }
 
     /** The rings as a picture. While a countdown runs, the parts that move are left out. */
-    static Bitmap draw(int size, int face, Palette p, Scene sc) {
+    static Bitmap draw(int size, Palette p, Scene sc) {
         Bitmap bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(bitmap);
         Sizes z = new Sizes(size, sc.hours > 0);
@@ -140,13 +130,6 @@ final class TimerRenderer {
             if (kind == 0 && live) continue;
             ringBox(canvas, p, z.c, z.rm(), Scene.place(i, sc.minutes), 60, z.sm(), kind, sc.minuteGone, hair);
         }
-        if (face == DIGITS && !live) {
-            // every second of the minute has a place, the last of them at the top; those before the one it stands at have gone
-            for (int j = 0; j < 60; j++) {
-                int kind = sc.state == Timers.DONE ? -1 : j < sc.second ? -1 : j > sc.second ? 1 : sc.state == Timers.PAUSED ? 0 : 1;
-                ringBox(canvas, p, z.c, z.rs(), 59 - j, 60, z.ss(), kind, 0f, hair);       // the second it stands at is a whole box in the now colour
-            }
-        }
         return bitmap;
     }
 
@@ -155,7 +138,7 @@ final class TimerRenderer {
      * box in the now colour, whatever was there. The widget shows this over the rings for a second,
      * takes it away for a second, and so on, so that the end is noticed without sound.
      */
-    static Bitmap flash(int size, int face, Palette p, Scene sc) {
+    static Bitmap flash(int size, Palette p, Scene sc) {
         Bitmap bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(bitmap);
         Sizes z = new Sizes(size, sc.hours > 0);
@@ -163,7 +146,6 @@ final class TimerRenderer {
         Palette lit = new Palette(p.bg, p.now, p.muted, p.now);          // a box "still to come" is a full one, so in this palette it is a full one in the now colour
         for (int place = 0; place < (sc.hours > 0 ? 24 : 0); place++) ringBox(canvas, lit, z.c, z.rh, place, 24, z.sh, 1, 0, hair);
         for (int place = 0; place < 60; place++) ringBox(canvas, lit, z.c, z.rm(), place, 60, z.sm(), 1, 0, hair);
-        if (face == DIGITS) for (int place = 0; place < 60; place++) ringBox(canvas, lit, z.c, z.rs(), place, 60, z.ss(), 1, 0, hair);
         return bitmap;
     }
 

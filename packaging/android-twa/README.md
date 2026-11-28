@@ -95,40 +95,33 @@ ANDROID_FINGERPRINTS = "AB:CD:...,EF:01:..."   # comma-separated SHA-256 fingerp
 
 ## Widgets
 
-The package carries two widgets, named for what they show in the widget picker, each with its own preview. Each holds one saved time. Each is two cells by two at the least and can be stretched.
+The package carries one widget, **Timer**. Each one placed holds one saved time. It is two cells by two at the least and can be stretched.
 
-- **Hourglass timer** is the app's picture in small: the minutes as a ring, the hours as a ring outside it when the time is an hour or more, the glass with its sand in the middle and the time beneath.
-- **Digital timer** has the time large in the middle with the length it was set to beneath ("of 25:00"), inside a ring of seconds, inside the ring of minutes.
+It shows the minutes as a ring, the hours as a ring outside it when the time is an hour or more, and the time large in the middle, with the length it was set to beneath once it is running ("of 25:00").
 
-Both follow the app's rules for a countdown: the boxes run clockwise from the top and are taken away anticlockwise, so the last one left is at the top; places the timer does not use are marked with a dot each (a little larger than the app's, to read at a widget's size); and a timer of 01:30:20 counts off its odd 20 seconds first. The digital widget's seconds ring drains the same way, and the second it is on is a whole box in the now colour.
+It follows the app's rules for a countdown: the boxes run clockwise from the top and are taken away anticlockwise, so the last one left is at the top; places the timer does not use are marked with a dot each (a little larger than the app's, to read at a widget's size); and a timer of 01:30:20 counts off its odd 20 seconds first.
 
-**Using one.** A tap anywhere starts the countdown; another pauses it; another carries on. The mark at the bottom left shows what a tap will do (play or pause). The mark at the bottom right resets it to its full time, running or not. When the countdown reaches zero the time turns to the now colour and stays there until it is tapped, which starts it again, or reset. A tap never opens the app.
+**Using one.** The mark at the bottom left starts the countdown, pauses it and carries on; it shows which (play or pause). The mark at the bottom right resets it to its full time, running or not. Nothing else on the widget answers a touch. At first a touch anywhere started or paused it, and on a phone that was too easy to do by accident; each mark is a full-size touch target with its picture drawn small inside. When the countdown reaches zero the time turns to the now colour and stays there until the play mark starts it again, or it is reset. No touch opens the app.
 
-**Settings.** Placing a widget opens a short screen, which comes back from the widget's edit button: a picture of the result, boxes for hours, minutes and seconds (the number keyboard opens for them), the app's eight now colours in the same order with red as the default, three switches for what the end does (Blink, Vibrate and Sound, all on for a new widget), and Done. A new widget starts at 05:00. Saving the settings resets the widget's countdown. The screen follows the phone's light or dark appearance, as the widgets do.
+**Settings.** Placing a widget opens a short screen, which comes back from the widget's edit button: a picture of the result, boxes for hours, minutes and seconds, the app's eight now colours in the same order with red as the default, three switches for what the end does (Blink, Vibrate and Sound, all on for a new widget), and Done. The boxes work as Time Alive's date boxes do: the number keyboard opens, typing a box's second digit moves on to the next, and backspace in an empty box goes back to the one before (`TimeBox.java`). A settings screen is an ordinary Android screen, so it can do whatever an app's screen can; only the widget itself is limited. A new widget starts at 05:00. Saving the settings resets the widget's countdown. The screen follows the phone's light or dark appearance, as the widget does.
 
-**They are separate from the app.** Widgets are native code, plain Java with no libraries, and cannot read anything the web app has saved (that lives in Chrome's storage). A widget's time and colour are therefore its own, and its countdown does not appear in the app.
+**It is separate from the app.** The widget is native code, plain Java with no libraries, and cannot read anything the web app has saved (that lives in Chrome's storage). A widget's time and colour are therefore its own, and its countdown does not appear in the app.
 
-**How they keep time.** A widget is a still picture that the app redraws, and Android does not let one be redrawn every second. So the parts that move each second are things the home screen can animate by itself:
+**How it keeps time.** A widget is a still picture that the app redraws, and Android does not let one be redrawn every second. Two things move between redraws:
 
-- The digits are a `Chronometer` counting down, which the home screen ticks.
-- The sand (or, on the digital widget, the seconds ring) is sixty still pictures shown one a second.
-- The minute in progress drains in six steps, one every ten seconds.
+- The digits are a `Chronometer`, a view of Android's made for this, which counts down by the clock. It is always right and needs nothing from the package.
+- The box of the minute in progress drains in six steps. Every ten seconds while a countdown runs, the package tells the widget which of six pictures to show. That is asked for with an exact alarm that does not wake the phone, so a widget on a sleeping phone costs nothing and is put right when the phone wakes. When a whole minute has passed the rings have changed, and the widget is redrawn. The alarm for the end is separate, and does wake the phone.
 
-**Keeping the pictures in step.** The home screen steps through a set of pictures by counting, one more each second from whenever it began; it does not look at the clock. So the pictures fall behind whenever the home screen stops counting, which it does while another app is in front or the screen is off, and their seconds begin at a moment of their own and not on the countdown's. On a phone, version 1.0.3's digital widget showed this plainly, its ring of seconds out of step with the digits beside it. Two things now put it right while a countdown runs:
+**Why there is no sand and no ring of seconds.** Up to version 1.0.4 there were two widgets. The Hourglass timer had the glass with its sand, and the Digital timer had a ring of seconds round the time: sixty pictures each, which the home screen showed one a second. A home screen steps through pictures by counting, one more each second from whenever it began. It does not look at the clock. So the pictures fell behind whenever the home screen stopped counting (another app in front, the screen off), their seconds began at a moment of their own, and on a phone they drifted visibly from the digits beside them. Version 1.0.4 put them back in step every ten seconds and rebuilt the widget each minute so that the counting began on a second; it was still noticeably off. Nothing a widget can show goes by the clock every second except text, so the seconds are now only the digits, and the Hourglass timer widget, which was nothing without its sand, is gone. A widget of that kind already on a home screen disappears when the app updates, and what was kept for it is cleared (`Timers.reconcile`).
 
-- **Every ten seconds, a step.** The package tells each set of pictures which one the clock says it should be on. A widget that has fallen behind is right again within ten seconds.
-- **At a start, a resume and each whole minute, the widget is built anew.** Each widget has two identical layouts and is sent in one and then the other, because a change of layout is the one thing that makes a home screen build a widget from scratch. Built at that moment, its counting and its digits begin together, on a second's boundary, and the rings (which change once a minute) are redrawn.
-
-Both are asked for with an exact alarm that does not wake the phone, so a widget on a sleeping phone costs nothing and is put right when the phone wakes. The alarm for the end is separate, and does wake it. What this cannot do: between steps the pictures can still be wrong for up to ten seconds after the home screen comes back into view, and a second counted by the home screen is not exactly a second, so a little drift builds up between the rebuilds.
-
-The minute box's six steps exist once for each of the ring's sixty places (360 small pictures). Time Alive's widgets use one set and turn it to the right place; here that went wrong when two widgets were on screen at different minutes, because a turned picture's angle is shared between every widget showing it. All the pictures, and the two layouts, are written by `widget/make-pictures.cjs`.
+The minute box's six steps exist once for each of the ring's sixty places (360 small pictures). Time Alive's widgets use one set and turn it to the right place; here that went wrong when two widgets were on screen at different minutes, because a turned picture's angle is shared between every widget showing it. The pictures and the layout are written by `widget/make-pictures.cjs`.
 
 ## The alarm
 
 The standard way for a timer on Android, in three parts.
 
 1. **When a countdown starts,** `AlarmManager.setAlarmClock` is given the moment it ends. This is the call alarm clocks use: it fires at the exact time with the phone idle or in battery saver, and Android shows its alarm indicator in the status bar while it is pending. Pausing or resetting cancels it. The permission for it is `USE_EXACT_ALARM`, which Android grants by itself to apps whose purpose is alarms or timers (see `packaging/store/listing.md` for what Play asks); on Android 12, which has no such permission, it is `SCHEDULE_EXACT_ALARM`, granted by default there. If exact alarms are ever refused, the end is still scheduled, with a call that Android may delay by some minutes.
-2. **When it fires,** `TimerReceiver` marks the countdown finished and posts a notification, "Time's up" with the timer's length, on a high-importance channel. It has two buttons, **Dismiss** and **Start again**, and removes itself after five minutes if left. There are four channels, one for each pairing of Sound and Vibrate (both, the sound alone, the buzz alone, neither), because Android fixes a channel's sound and vibration when the channel is made and an app cannot change them afterwards. The sound is the phone's alarm tone, played as an alarm (so at the alarm volume, which is separate from the ringer's, and treated as an alarm by Do Not Disturb), and it repeats until the notification is answered. Because channels belong to the user once created, each can be changed in the phone's settings, under the app's notifications. With Blink on, the widget flashes once the countdown is over: a picture of every ring full of boxes in the now colour, and another of the sand full, are shown and taken away a second at a time by the home screen itself, as it steps the sand, until the widget is tapped or reset.
+2. **When it fires,** `TimerReceiver` marks the countdown finished and posts a notification, "Time's up" with the timer's length, on a high-importance channel. It has two buttons, **Dismiss** and **Start again**, and removes itself after five minutes if left. There are four channels, one for each pairing of Sound and Vibrate (both, the sound alone, the buzz alone, neither), because Android fixes a channel's sound and vibration when the channel is made and an app cannot change them afterwards. The sound is the phone's alarm tone, played as an alarm (so at the alarm volume, which is separate from the ringer's, and treated as an alarm by Do Not Disturb), and it repeats until the notification is answered. Because channels belong to the user once created, each can be changed in the phone's settings, under the app's notifications. With Blink on, the widget flashes once the countdown is over: a picture of every ring full of boxes in the now colour is shown and taken away a second at a time by the home screen itself, until the widget is started again or reset. (Here the home screen's counting does no harm: a blink has nothing to be in step with.)
 3. **After a restart of the phone,** or a change to its clock or time zone, the same receiver sets every running countdown's alarm again, since Android forgets alarms on a restart. A countdown that ran out while the phone was off is marked finished without sounding, as the moment has passed.
 
 Android 13 and later only show notifications from an app the user has allowed. The settings screen asks when a widget is saved, and the hand-off below asks the first time a countdown is started in the app. If the user says no, the countdown still ends and the widget shows it, in silence.
@@ -150,12 +143,13 @@ The page knows it is inside the package because the package opened it (the first
 | Path under `widget/` | Purpose |
 |---|---|
 | `src/main/java/.../timer/Timers.java` | What a countdown is and what is kept of it; start, pause, reset and finish; sets and cancels the alarm |
-| `src/main/java/.../timer/TimerReceiver.java` | Receives taps on a widget, the alarm at the end, the minute redraw, restarts and clock changes; posts the notification |
+| `src/main/java/.../timer/TimerReceiver.java` | Receives touches on a widget's marks, the alarm at the end, the ten-second step, restarts and clock changes; posts the notification |
 | `src/main/java/.../timer/TimerRenderer.java` | Draws the rings, following the web app's rules for a countdown |
-| `src/main/java/.../timer/TimerWidget.java` | Builds a widget from its countdown; `GlassTimerWidget` and `DigitsTimerWidget` only name their display |
+| `src/main/java/.../timer/TimerWidget.java` | Builds a widget from its countdown. `DigitsTimerWidget` is the class Android knows the widget by; it keeps the name it had when there were two |
 | `src/main/java/.../timer/TimerConfigActivity.java` | The settings screen shown when a widget is placed |
+| `src/main/java/.../timer/TimeBox.java` | A box of that screen's time: on to the next at its second digit, back at backspace when empty |
 | `src/main/java/.../timer/HandoffActivity.java` | Answers the page's links and sets or clears the app's alarm |
-| `make-pictures.cjs` | Writes the sand, seconds and minute-box pictures and the two widget layouts; rerun it if the hourglass changes |
+| `make-pictures.cjs` | Writes the minute-box pictures and the widget's layout |
 | `apply.sh` | Copies all of it into `app/`, clearing the last copy first |
 
 The typeface for the digits is the app's default, Roboto, cut down to plain Latin at medium weight (`res/font/widget_digits.ttf`).
@@ -167,7 +161,7 @@ The typeface for the digits is the app's default, Roboto, cut down to plain Lati
 **What only a phone can show:**
 
 - Whether the alarm sounds, at what volume, and how it behaves on a locked phone and under Do Not Disturb. The simulation shows the notification was asked for, with the right settings; it makes no sound.
-- How the home screen animates the widgets: the sand falling once a second, the digits counting, and whether they stay in step between the minute redraws.
+- Whether the minute box's ten-second steps arrive on time, and whether the two marks are easy to hit and the rest of the widget easy not to.
 - Whether a widget's redraw keeps up on a phone that restricts apps in the background, as some makers' phones do.
 - How the widgets look when stretched, and beside other widgets.
 - The hand-off from the page, as said above.

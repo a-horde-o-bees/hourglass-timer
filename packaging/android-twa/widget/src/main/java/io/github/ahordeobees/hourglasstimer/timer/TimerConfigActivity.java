@@ -31,16 +31,16 @@ import io.github.ahordeobees.hourglasstimer.R;
 
 /**
  * Shown when a timer widget is placed, and again from its edit button: the time it counts down from,
- * typed into hours, minutes and seconds; its now colour, one of the app's eight; and whether the end
- * makes a sound. A picture shows the result. Saving puts the widget back to the start.
+ * typed into hours, minutes and seconds (TimeBox); its now colour, one of the app's eight; and what the
+ * end does: blink, vibrate, sound. A picture shows the result. Saving puts the widget back to the start.
  *
  * It is also where the app asks to be allowed to show notifications (Android 13 and later ask), since
  * the "time's up" notification is what makes the sound.
  */
 public class TimerConfigActivity extends Activity {
-    private int id = AppWidgetManager.INVALID_APPWIDGET_ID, face, colour = TimerRenderer.Palette.DEFAULT;
+    private int id = AppWidgetManager.INVALID_APPWIDGET_ID, colour = TimerRenderer.Palette.DEFAULT;
     private final View[] blocks = new View[TimerRenderer.Palette.COUNT];
-    private EditText hours, minutes, seconds;
+    private TimeBox hours, minutes, seconds;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -49,14 +49,16 @@ public class TimerConfigActivity extends Activity {
         Bundle extras = getIntent().getExtras();
         if (extras != null) id = extras.getInt(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID);
         if (id == AppWidgetManager.INVALID_APPWIDGET_ID) { finish(); return; }
-        face = TimerWidget.faceOf(AppWidgetManager.getInstance(this), id);
         Timers.T t = Timers.load(this, Timers.key(id));
         colour = t.colour;
 
         setContentView(R.layout.widget_timer_config);
-        hours = (EditText) findViewById(R.id.config_h);
-        minutes = (EditText) findViewById(R.id.config_m);
-        seconds = (EditText) findViewById(R.id.config_s);
+        hours = (TimeBox) findViewById(R.id.config_h);
+        minutes = (TimeBox) findViewById(R.id.config_m);
+        seconds = (TimeBox) findViewById(R.id.config_s);
+        hours.between(null, minutes);
+        minutes.between(hours, seconds);
+        seconds.between(minutes, null);
         long s = t.total / 1000;
         hours.setText(String.format(Locale.US, "%02d", s / 3600));
         minutes.setText(String.format(Locale.US, "%02d", s % 3600 / 60));
@@ -107,7 +109,7 @@ public class TimerConfigActivity extends Activity {
         boolean dark = TimerWidget.dark(this);
         TimerRenderer.Palette p = new TimerRenderer.Palette(dark, colour);
         long total = typed();
-        ((ImageView) findViewById(R.id.config_preview)).setImageBitmap(picture(this, 510, face, p, total));
+        ((ImageView) findViewById(R.id.config_preview)).setImageBitmap(picture(this, 510, p, total));
         findViewById(R.id.config_error).setVisibility(total > 0 ? View.INVISIBLE : View.VISIBLE);
         findViewById(R.id.config_done).setEnabled(total > 0);
         float dp = getResources().getDisplayMetrics().density;
@@ -159,8 +161,8 @@ public class TimerConfigActivity extends Activity {
         finish();                           // allowed or not, the widget is placed; without it the end is shown but silent
     }
 
-    /** The widget as it will look before it is started, drawn from the same pictures the widget itself shows. */
-    static Bitmap picture(Context context, int size, int face, TimerRenderer.Palette p, long total) {
+    /** The widget as it will look before it is started. */
+    static Bitmap picture(Context context, int size, TimerRenderer.Palette p, long total) {
         int pad = size / 16, inner = size - 2 * pad;
         Bitmap out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(out);
@@ -169,30 +171,18 @@ public class TimerConfigActivity extends Activity {
         canvas.drawRoundRect(new RectF(0, 0, size, size), size * 0.14f, size * 0.14f, paint);
         TimerRenderer.Scene sc = new TimerRenderer.Scene(total, 0, Timers.IDLE);
         TimerRenderer.Sizes z = new TimerRenderer.Sizes(inner, sc.hours > 0);
-        canvas.drawBitmap(TimerRenderer.draw(inner, face, p, sc), pad, pad, null);
+        canvas.drawBitmap(TimerRenderer.draw(inner, p, sc), pad, pad, null);
         float c = size / 2f;
         float[] box = TimerWidget.timeBox(context, paint, total);
-        float big = TimerWidget.timeSize(face, z, inner, box);
+        float big = TimerWidget.timeSize(z, box);
         paint.setTextAlign(Paint.Align.CENTER);
         paint.setTextSize(big);
         paint.setColor(p.ink);
-        if (face == TimerRenderer.GLASS) {
-            int squeeze = Math.round(inner * (1 - z.q) / 2);
-            layer(context, canvas, TimerWidget.drawableOf(context, "tw_sand_rest_%02d", sc.second), p.ink, pad + squeeze, inner - 2 * squeeze);
-            canvas.drawText(TimerWidget.format(total), c, c + z.inner() * TimerRenderer.TIME_DOWN + box[1] * big / 2, paint);
-        } else {
-            canvas.drawText(TimerWidget.format(total), c, c + box[1] * big / 2, paint);
-            float small = big * 0.36f;
-            paint.setTextSize(small);
-            paint.setColor(p.muted);
-            canvas.drawText(context.getString(R.string.widget_tap_start), c, c + box[1] * big / 2 + 0.22f * big + box[1] * small, paint);
-        }
+        canvas.drawText(TimerWidget.format(total), c, c + box[1] * big / 2, paint);
         int mark = Math.round(size * 0.075f);
         layer(context, canvas, R.drawable.widget_play, p.muted, Math.round(size * 0.07f), size - Math.round(size * 0.07f) - mark, mark);
         return out;
     }
-
-    private static void layer(Context context, Canvas canvas, int res, int colour, int at, int across) { layer(context, canvas, res, colour, at, at, across); }
 
     private static void layer(Context context, Canvas canvas, int res, int colour, int x, int y, int across) {
         if (res == 0) return;

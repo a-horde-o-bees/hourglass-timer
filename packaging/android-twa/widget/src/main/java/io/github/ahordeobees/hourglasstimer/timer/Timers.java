@@ -35,7 +35,6 @@ final class Timers {
         String key;
         long total = 300_000, endWall, endElapsed, left;   // milliseconds
         int state = IDLE, boot, colour = TimerRenderer.Palette.DEFAULT;
-        int lay;                                            // which of a widget's two identical layouts it was last sent in (TimerWidget.update)
         boolean blink = true, vibrate = true, sound = true; // what the end does besides its notification; each can be switched off by itself
     }
 
@@ -62,7 +61,6 @@ final class Timers {
         t.boot = s.getInt(key + ".boot", 0);
         t.colour = s.getInt(key + ".colour", t.colour);
         // (a widget saved when there was only a Sound switch has no word on the other two, and keeps them on: it buzzed then too)
-        t.lay = s.getInt(key + ".lay", 0);
         t.blink = s.getBoolean(key + ".blink", true);
         t.vibrate = s.getBoolean(key + ".vibrate", true);
         t.sound = s.getBoolean(key + ".sound", true);
@@ -74,9 +72,6 @@ final class Timers {
                 .putLong(t.key + ".endElapsed", t.endElapsed).putLong(t.key + ".left", t.left).putInt(t.key + ".boot", t.boot)
                 .putInt(t.key + ".colour", t.colour).putBoolean(t.key + ".blink", t.blink).putBoolean(t.key + ".vibrate", t.vibrate).putBoolean(t.key + ".sound", t.sound).apply();
     }
-
-    /** Notes which of its two layouts a widget was last sent in. Kept apart from save(), which a redraw must not call: it would make a record for a widget that has none. */
-    static void sentIn(Context c, String key, int lay) { prefs(c).edit().putInt(key + ".lay", lay).apply(); }
 
     static boolean exists(Context c, String key) { return prefs(c).contains(key + ".total"); }
 
@@ -189,6 +184,12 @@ final class Timers {
      * marked finished without a sound.
      */
     static void reconcile(Context c) {
+        // A record whose widget is no longer on a home screen is dropped, alarm and all. A widget taken off
+        // by hand is forgotten as it goes (TimerWidget.onDeleted); this is for one that went without a word,
+        // as the Hourglass timer widgets did when version 1.0.5 took that widget out.
+        java.util.Set<Integer> placed = new java.util.HashSet<>();
+        for (int id : TimerWidget.placed(c)) placed.add(id);
+        for (String key : keys(c)) { int id = widgetOf(key); if (id >= 0 && !placed.contains(id)) forget(c, key); }
         int boot = boot(c);
         long wall = System.currentTimeMillis(), elapsed = SystemClock.elapsedRealtime();
         for (String key : keys(c)) {

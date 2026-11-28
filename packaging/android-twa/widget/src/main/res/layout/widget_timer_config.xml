@@ -14,21 +14,21 @@
             <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center_horizontal">
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/config_hours"
                     android:labelFor="@+id/config_h" android:textAppearance="?android:attr/textAppearanceSmall" />
-                <EditText android:id="@+id/config_h" android:layout_width="64dp" android:layout_height="wrap_content" android:gravity="center"
+                <io.github.ahordeobees.hourglasstimer.timer.TimeBox android:id="@+id/config_h" android:layout_width="64dp" android:layout_height="wrap_content" android:gravity="center"
                     android:inputType="number" android:maxLength="2" android:selectAllOnFocus="true" android:imeOptions="actionNext" android:textSize="20sp" />
             </LinearLayout>
             <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp"
                 android:orientation="vertical" android:gravity="center_horizontal">
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/config_minutes"
                     android:labelFor="@+id/config_m" android:textAppearance="?android:attr/textAppearanceSmall" />
-                <EditText android:id="@+id/config_m" android:layout_width="64dp" android:layout_height="wrap_content" android:gravity="center"
+                <io.github.ahordeobees.hourglasstimer.timer.TimeBox android:id="@+id/config_m" android:layout_width="64dp" android:layout_height="wrap_content" android:gravity="center"
                     android:inputType="number" android:maxLength="2" android:selectAllOnFocus="true" android:imeOptions="actionNext" android:textSize="20sp" />
             </LinearLayout>
             <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp"
                 android:orientation="vertical" android:gravity="center_horizontal">
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/config_seconds"
                     android:labelFor="@+id/config_s" android:textAppearance="?android:attr/textAppearanceSmall" />
-                <EditText android:id="@+id/config_s" android:layout_width="64dp" android:layout_height="wrap_content" android:gravity="center"
+                <io.github.ahordeobees.hourglasstimer.timer.TimeBox android:id="@+id/config_s" android:layout_width="64dp" android:layout_height="wrap_content" android:gravity="center"
                     android:inputType="number" android:maxLength="2" android:selectAllOnFocus="true" android:imeOptions="actionDone" android:textSize="20sp" />
             </LinearLayout>
         </LinearLayout>

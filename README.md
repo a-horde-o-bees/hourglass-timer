@@ -4,7 +4,7 @@ A timer you can watch run out. The seconds fall as sand through an hourglass, an
 
 **Live:** https://hourglass-timer.a-horde-o-bees.workers.dev
 
-It is a web app, and an Android package round it for Google Play that adds what a web page cannot do: two home-screen widgets, and an alarm that rings when the time is up with the phone locked. The Android package has been built and checked in a simulated Android; it has not yet run on a phone.
+It is a web app, and an Android package round it for Google Play that adds what a web page cannot do: a home-screen widget, and an alarm that rings when the time is up with the phone locked. The Android package has been built and checked in a simulated Android; it has not yet run on a phone.
 
 ## The view
 
@@ -64,15 +64,15 @@ Settings are in the ⋯ menu, in this order: timer (Countdown or Count-up), appe
 
 The package for Google Play is the web app shown full-screen, plus native code for two things. The detail is in [`packaging/android-twa/README.md`](packaging/android-twa/README.md).
 
-- **Two widgets,** each holding one saved time. **Hourglass timer** is the app's picture in small: the rings, the glass with its sand, and the time beneath. **Digital timer** has the time large in the middle, with the seconds as a ring inside the minutes. A tap starts the countdown, another pauses it, another carries on; a mark in the corner resets it. Each widget's time, colour and sound are set on a short screen when it is placed.
-- **An alarm at the end.** When a widget's countdown reaches zero, the phone shows a notification with Dismiss and Start again, locked or not. Each widget has the same three switches as the app, all on for a new widget: Blink (the widget's rings and sand flash until it is tapped or reset), Vibrate, and Sound (the phone's alarm tone). A countdown started in the app does the same: the page hands its end time to the native code, which sets the alarm.
+- **A widget,** which can be placed as many times as wanted, each holding one saved time. It shows the rings with the time large in the middle. The mark in its bottom left corner starts the countdown, pauses it and carries on; the one in the bottom right resets it; nothing else on it answers a touch, so it is not set off by accident. Each one's time, colour and alarm are set on a short screen when it is placed. (There was a second widget with the hourglass, and a ring of seconds on this one. Both were taken out: a home screen cannot keep pictures in step with the clock second by second. The Android README says more.)
+- **An alarm at the end.** When a widget's countdown reaches zero, the phone shows a notification with Dismiss and Start again, locked or not. Each widget has the same three switches as the app, all on for a new widget: Blink (the widget's rings flash until it is started again or reset), Vibrate, and Sound (the phone's alarm tone). A countdown started in the app does the same: the page hands its end time to the native code, which sets the alarm.
 
 ## What it cannot do
 
 - **In a browser, it cannot ring on a locked phone.** A web page cannot wake a sleeping phone or sound an alarm from the background. Only the Android app can, and only its native part.
 - **In a browser, it may end silently after being reopened.** A browser only lets a page make sound once it has been touched. A count that was already running when the page opened plays its sound if the page is touched before the end, and not otherwise.
-- **The widgets and the app do not share timers.** A widget cannot read what the web app has saved, so a widget's countdown is its own and does not appear in the app, nor the app's in a widget.
-- **Nothing native has run on a phone yet.** The widgets, the alarm and the hand-off from the page were checked in a simulated Android and a desktop browser. How they behave on a real home screen and a real lock screen is still to be seen.
+- **The widget and the app do not share timers.** A widget cannot read what the web app has saved, so a widget's countdown is its own and does not appear in the app, nor the app's in a widget.
+- **This version's widget has not run on a phone yet.** Each version is checked in a simulated Android and a desktop browser before it goes out, and then tried on a phone from internal testing; what the phone showed has shaped it since (the sand and the seconds ring went that way).
 
 ## How it's built
 

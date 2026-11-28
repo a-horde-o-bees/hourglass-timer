@@ -58,7 +58,7 @@ The package's manifest asks for these. The first needs a declaration in Play Con
 
 **Text for the exact alarm declaration:**
 
-> Hourglass Timer is a countdown timer. Its core function is to alert the user at the exact moment the countdown they started reaches zero, from the app or from its home-screen widgets, including when the phone is locked or idle. It sets one alarm for the end of each running countdown, started by the user, and cancels it when the user pauses or resets the countdown. Exact alarms are used for nothing else.
+> Hourglass Timer is a countdown timer. Its core function is to alert the user at the exact moment the countdown they started reaches zero, from the app or from its home-screen widget, including when the phone is locked or idle. It sets one alarm for the end of each running countdown, started by the user, and cancels it when the user pauses or resets the countdown. Exact alarms are used for nothing else.
 
 The package does not ask to show a full-screen alert over the lock screen (`USE_FULL_SCREEN_INTENT`), so there is nothing to declare for that. The alarm is a sounding notification with Dismiss and Start again.
 

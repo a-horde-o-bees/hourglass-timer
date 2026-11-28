@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Made by make-pictures.cjs: the square that falls in second 43. -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="200dp" android:height="200dp" android:viewportWidth="1000" android:viewportHeight="1000">
-    <path android:pathData="M599.1,605.1L612.3,605.1A5,5 0 0 1 617.3,610L617.3,623.2A5,5 0 0 1 612.3,628.2L599.1,628.2A5,5 0 0 1 594.1,623.2L594.1,610A5,5 0 0 1 599.1,605.1z" android:fillColor="#FFFFFF" />
-</vector>

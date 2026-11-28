@@ -12,13 +12,6 @@
     <!-- To set a running countdown's alarm again after the phone has been restarted -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <application>
-        <receiver android:name="io.github.ahordeobees.hourglasstimer.timer.GlassTimerWidget"
-            android:exported="true" android:label="@string/widget_glass">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_glass_info" />
-        </receiver>
         <receiver android:name="io.github.ahordeobees.hourglasstimer.timer.DigitsTimerWidget"
             android:exported="true" android:label="@string/widget_digits">
             <intent-filter>

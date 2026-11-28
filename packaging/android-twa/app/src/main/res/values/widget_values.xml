@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The timer widgets' own values. Kept apart from Bubblewrap's files; see ../../../README.md. -->
 <resources>
-    <string name="widget_glass">Hourglass timer</string>
-    <string name="widget_digits">Digital timer</string>
-    <string name="widget_glass_description">A countdown you start with a tap, its seconds falling as sand.</string>
-    <string name="widget_digits_description">A countdown you start with a tap, with the time large in the middle.</string>
+    <string name="widget_digits">Timer</string>
+    <string name="widget_digits_description">A countdown on your home screen, started and paused from its corner.</string>
     <string name="widget_reset">Reset the timer</string>
-    <string name="widget_tap_start">tap to start</string>
+    <string name="widget_start">Start the timer</string>
+    <string name="widget_pause">Pause the timer</string>
+    <string name="widget_resume">Carry on with the timer</string>
     <string name="widget_of">of %s</string>
     <string name="widget_times_up">time\'s up</string>
     <string name="config_preview">How the widget will look</string>
