@@ -144,7 +144,7 @@ final class TimerRenderer {
             // every second of the minute has a place, the last of them at the top; those before the one it stands at have gone
             for (int j = 0; j < 60; j++) {
                 int kind = sc.state == Timers.DONE ? -1 : j < sc.second ? -1 : j > sc.second ? 1 : sc.state == Timers.PAUSED ? 0 : 1;
-                ringBox(canvas, p, z.c, z.rs(), 59 - j, 60, z.ss(), kind, 0.5f, hair);
+                ringBox(canvas, p, z.c, z.rs(), 59 - j, 60, z.ss(), kind, 0f, hair);       // the second it stands at is a whole box in the now colour
             }
         }
         return bitmap;

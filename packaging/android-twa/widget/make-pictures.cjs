@@ -106,7 +106,8 @@ for (let k = 0; k < 60; k++) {
   for (let j = 0; j < 60; j++) { const [x, y, a] = secAt(j); if (j < k) passed += square(x, y, SS, sr, a); else if (j > k) ahead += square(x, y, SS + sw, sr + sw / 2, a); }
   drawable(`tw_secs_ink_${two(k)}`, `the seconds ring at second ${k}`, part(ahead, WHITE) + part(passed, line(sw) + FAINT));
   const [x, y, a] = secAt(k);
-  drawable(`tw_secs_now_${two(k)}`, `second ${k} on the seconds ring, half gone`, part(rest(x, y, SS, sr, a, 0.5), WHITE) + part(square(x, y, SS, sr, a), line(sw)));
+  // the second in progress is a whole box, in the now colour: it marks where the count is, and a second is too short to watch drain
+  drawable(`tw_secs_now_${two(k)}`, `second ${k} on the seconds ring`, part(square(x, y, SS + sw, sr + sw / 2, a), WHITE));
 }
 
 /* ---------- the minute in progress ---------- */
@@ -130,7 +131,10 @@ const flipper = (id, every, count, src) => `            <ViewFlipper android:id=
                 android:autoStart="true" android:flipInterval="${every}" android:visibility="gone">
 ${Array.from({ length: count }, (_, k) => `                <ImageView android:id="@+id/${id}_${two(k)}" ${img} android:src="@drawable/${src(k)}" />`).join('\n')}
             </ViewFlipper>`;
-const layout = (name, what, moving, text) => fs.writeFileSync(path.join(res, 'layout', `${name}.xml`), `<?xml version="1.0" encoding="utf-8"?>
+// Each layout is written twice, the second as name_b. The two are the same; TimerWidget sends a widget in
+// one and then the other, because a change of layout is the only thing that makes the home screen build
+// a widget anew, and that is what starts its stepping through the pictures at a moment of our choosing.
+const layout = (name, what, moving, text) => { for (const file of [name, name + '_b']) fs.writeFileSync(path.join(res, 'layout', `${file}.xml`), `<?xml version="1.0" encoding="utf-8"?>
 <!-- Made by make-pictures.cjs: ${what}
      The rings are one picture, redrawn by TimerWidget. Over it sit the things the home screen keeps
      moving by itself while a countdown runs: the box of the minute in progress, six pictures shown one
@@ -163,7 +167,7 @@ ${text}
         android:padding="11dp" android:scaleType="fitCenter" android:src="@drawable/widget_reset"
         android:contentDescription="@string/widget_reset" android:visibility="gone" />
 </FrameLayout>
-`);
+`); };
 const time = `        <!-- Centred; TimerWidget sizes it and pads it into place -->
         <Chronometer android:id="@+id/widget_time" android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_gravity="center" android:fontFamily="@font/widget_digits" android:includeFontPadding="false"

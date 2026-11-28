@@ -73,23 +73,32 @@ public class TimerReceiver extends BroadcastReceiver {
         }
     }
 
-    /* ---------- once a minute ---------- */
+    /* ---------- every ten seconds ---------- */
 
-    /** Redraws the widgets whose countdowns are running, and ends any that the alarm has not ended. */
+    private static final long STEP = 10_000, MINUTE = 60_000, LATE = 1500;
+
+    /**
+     * Puts the running widgets back in step, and ends any that the alarm has not ended. Most calls are
+     * a step, which only says which picture each moving part should be on. When a whole minute has just
+     * passed the rings have changed, so the widget is redrawn afresh; and so it is when this call comes
+     * late (the phone was asleep), since everything is then out of date.
+     */
     private static void tick(Context c) {
         for (String key : Timers.keys(c)) {
             Timers.T t = Timers.load(c, key);
             int id = Timers.widgetOf(key);
             if (t.state != Timers.RUNNING || id < 0) continue;
-            if (Timers.left(c, t) <= 0) Timers.finish(c, key, false); else TimerWidget.tick(c, id);
+            long left = Timers.left(c, t);
+            if (left <= 0) { Timers.finish(c, key, false); continue; }
+            long intoMinute = (MINUTE - left % MINUTE) % MINUTE, late = (STEP - left % STEP) % STEP;
+            TimerWidget.tick(c, id, intoMinute < LATE || late > LATE);
         }
         scheduleTick(c);
     }
 
     /**
-     * Asks to be called when the next running widget next crosses a whole minute, which is when its rings
-     * change. Not a wake-up alarm: with the screen off there is nothing to redraw, and it arrives as soon
-     * as the phone wakes, which also puts the moving pictures back in step.
+     * Asks to be called when the next running widget next has a whole ten seconds left. Not a wake-up
+     * alarm: with the screen off there is nothing to redraw, and it arrives as soon as the phone wakes.
      */
     static void scheduleTick(Context c) {
         AlarmManager alarms = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
@@ -98,14 +107,14 @@ public class TimerReceiver extends BroadcastReceiver {
         for (String key : Timers.keys(c)) {
             Timers.T t = Timers.load(c, key);
             if (t.state != Timers.RUNNING || Timers.widgetOf(key) < 0) continue;
-            long left = Timers.left(c, t), step = left - (left - 1) / 60000 * 60000;   // to the next whole minute left
-            if (left > 60000) next = Math.min(next, step);
+            long left = Timers.left(c, t), step = left - (left - 1) / STEP * STEP;   // to the next whole ten seconds left
+            if (left > STEP) next = Math.min(next, step);
         }
         PendingIntent tick = Timers.intent(c, ACTION_TICK, "all");
         if (next == Long.MAX_VALUE) { alarms.cancel(tick); return; }
         long at = SystemClock.elapsedRealtime() + next;
         if (Build.VERSION.SDK_INT < 31 || alarms.canScheduleExactAlarms()) alarms.setExact(AlarmManager.ELAPSED_REALTIME, at, tick);
-        else alarms.setWindow(AlarmManager.ELAPSED_REALTIME, at, 60000, tick);
+        else alarms.setWindow(AlarmManager.ELAPSED_REALTIME, at, STEP, tick);
     }
 
     /* ---------- the sound at the end ---------- */

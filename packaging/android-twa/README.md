@@ -100,7 +100,7 @@ The package carries two widgets, named for what they show in the widget picker, 
 - **Hourglass timer** is the app's picture in small: the minutes as a ring, the hours as a ring outside it when the time is an hour or more, the glass with its sand in the middle and the time beneath.
 - **Digital timer** has the time large in the middle with the length it was set to beneath ("of 25:00"), inside a ring of seconds, inside the ring of minutes.
 
-Both follow the app's rules for a countdown: the boxes run clockwise from the top and are taken away anticlockwise, so the last one left is at the top; places the timer does not use are marked with a dot each (a little larger than the app's, to read at a widget's size); and a timer of 01:30:20 counts off its odd 20 seconds first. The digital widget's seconds ring drains the same way.
+Both follow the app's rules for a countdown: the boxes run clockwise from the top and are taken away anticlockwise, so the last one left is at the top; places the timer does not use are marked with a dot each (a little larger than the app's, to read at a widget's size); and a timer of 01:30:20 counts off its odd 20 seconds first. The digital widget's seconds ring drains the same way, and the second it is on is a whole box in the now colour.
 
 **Using one.** A tap anywhere starts the countdown; another pauses it; another carries on. The mark at the bottom left shows what a tap will do (play or pause). The mark at the bottom right resets it to its full time, running or not. When the countdown reaches zero the time turns to the now colour and stays there until it is tapped, which starts it again, or reset. A tap never opens the app.
 
@@ -114,7 +114,12 @@ Both follow the app's rules for a countdown: the boxes run clockwise from the to
 - The sand (or, on the digital widget, the seconds ring) is sixty still pictures shown one a second.
 - The minute in progress drains in six steps, one every ten seconds.
 
-At each whole minute the package redraws the rings and puts the moving parts back in step. That redraw is asked for with an exact alarm that does not wake the phone, so a widget on a sleeping phone costs nothing and is put right when the phone wakes. The alarm for the end is separate, and does wake it.
+**Keeping the pictures in step.** The home screen steps through a set of pictures by counting, one more each second from whenever it began; it does not look at the clock. So the pictures fall behind whenever the home screen stops counting, which it does while another app is in front or the screen is off, and their seconds begin at a moment of their own and not on the countdown's. On a phone, version 1.0.3's digital widget showed this plainly, its ring of seconds out of step with the digits beside it. Two things now put it right while a countdown runs:
+
+- **Every ten seconds, a step.** The package tells each set of pictures which one the clock says it should be on. A widget that has fallen behind is right again within ten seconds.
+- **At a start, a resume and each whole minute, the widget is built anew.** Each widget has two identical layouts and is sent in one and then the other, because a change of layout is the one thing that makes a home screen build a widget from scratch. Built at that moment, its counting and its digits begin together, on a second's boundary, and the rings (which change once a minute) are redrawn.
+
+Both are asked for with an exact alarm that does not wake the phone, so a widget on a sleeping phone costs nothing and is put right when the phone wakes. The alarm for the end is separate, and does wake it. What this cannot do: between steps the pictures can still be wrong for up to ten seconds after the home screen comes back into view, and a second counted by the home screen is not exactly a second, so a little drift builds up between the rebuilds.
 
 The minute box's six steps exist once for each of the ring's sixty places (360 small pictures). Time Alive's widgets use one set and turn it to the right place; here that went wrong when two widgets were on screen at different minutes, because a turned picture's angle is shared between every widget showing it. All the pictures, and the two layouts, are written by `widget/make-pictures.cjs`.
 

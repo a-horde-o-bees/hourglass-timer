@@ -29,8 +29,17 @@ import io.github.ahordeobees.hourglasstimer.R;
  * A widget is a still picture that the app sends, so a running countdown is made of parts that move by
  * themselves between sendings: the time is a Chronometer counting down, and the sand, the seconds ring
  * and the box of the minute in progress are sets of pictures the home screen steps through
- * (make-pictures.cjs). The rings change once a minute, and TimerReceiver asks for a redraw then, which
- * also puts the moving parts back in step. When nothing is running everything stands still.
+ * (make-pictures.cjs). When nothing is running everything stands still.
+ *
+ * Keeping the moving parts in step. The home screen steps through a set of pictures by counting: one
+ * more picture each second, starting from whenever it began. It does not look at the clock. So it
+ * falls behind whenever it is not counting (the home screen is covered by another app, or the screen
+ * is off), and its seconds begin at a moment of its own, not on the countdown's. Two things put that
+ * right, both asked for by TimerReceiver:
+ *   - every ten seconds, a step: the pictures are told which one the clock says they should be on;
+ *   - at a start, a resume and each whole minute, the widget is sent afresh in the other of two
+ *     identical layouts. A different layout makes the home screen build the widget anew, so that its
+ *     counting, and the Chronometer's, begin together at that moment, which is a second's boundary.
  */
 public abstract class TimerWidget extends AppWidgetProvider {
     static final int MINUTE_STEPS = 6;           // as MINUTE_STEPS in make-pictures.cjs
@@ -63,9 +72,22 @@ public abstract class TimerWidget extends AppWidgetProvider {
         for (Class<?> kind : KINDS) for (int id : manager.getAppWidgetIds(new ComponentName(context, kind))) update(context, manager, id, true);
     }
 
-    /** The once-a-minute redraw of a running widget: only what a minute changes. */
-    static void tick(Context context, int id) {
-        update(context, AppWidgetManager.getInstance(context), id, false);
+    /** A running widget's ten-second step, or (afresh) its redraw when a minute has passed. */
+    static void tick(Context context, int id, boolean afresh) {
+        update(context, AppWidgetManager.getInstance(context), id, afresh);
+    }
+
+    /** A step: only which picture each moving part should be on, by the clock. */
+    static RemoteViews step(Context context, boolean glass, Timers.T t, TimerRenderer.Scene sc) {
+        RemoteViews step = new RemoteViews(context.getPackageName(), layoutOf(glass, t.lay));
+        step.setDisplayedChild(R.id.widget_minute, Math.max(0, Math.min(MINUTE_STEPS - 1, (int) (sc.minuteGone * MINUTE_STEPS))));
+        step.setDisplayedChild(glass ? R.id.widget_sand_ink : R.id.widget_secs_ink, sc.second);
+        step.setDisplayedChild(glass ? R.id.widget_sand_now : R.id.widget_secs_now, sc.second);
+        return step;
+    }
+
+    private static int layoutOf(boolean glass, int lay) {
+        return glass ? (lay == 0 ? R.layout.widget_timer_glass : R.layout.widget_timer_glass_b) : (lay == 0 ? R.layout.widget_timer_digits : R.layout.widget_timer_digits_b);
     }
 
     /** Which of the two widgets a placed widget is. */
@@ -95,7 +117,14 @@ public abstract class TimerWidget extends AppWidgetProvider {
         int size = pictureSize(context, manager.getAppWidgetOptions(id));
         TimerRenderer.Sizes z = new TimerRenderer.Sizes(size, sc.hours > 0);
 
-        RemoteViews views = new RemoteViews(context.getPackageName(), glass ? R.layout.widget_timer_glass : R.layout.widget_timer_digits);
+        if (!full) {
+            manager.partiallyUpdateAppWidget(id, step(context, glass, t, sc));
+            return;
+        }
+        // Sent afresh in the other layout, so that the home screen builds it anew and starts counting now
+        t.lay ^= 1;
+        Timers.sentIn(context, t.key, t.lay);
+        RemoteViews views = new RemoteViews(context.getPackageName(), layoutOf(glass, t.lay));
         views.setImageViewBitmap(R.id.widget_rings, TimerRenderer.draw(size, face, p, sc));
 
         // The box of the minute in progress drains through six pictures, one every ten seconds. There is a
@@ -105,17 +134,12 @@ public abstract class TimerWidget extends AppWidgetProvider {
         for (int k = 0; k < MINUTE_STEPS; k++) {
             int picture = idOf(context, "widget_minute_%02d", k);
             views.setImageViewResource(picture, context.getResources().getIdentifier(String.format(Locale.US, "tw_minute_%02d_%d", place, k), "drawable", context.getPackageName()));
-            if (full) views.setInt(picture, "setColorFilter", p.now);
+            views.setInt(picture, "setColorFilter", p.now);
         }
         views.setDisplayedChild(R.id.widget_minute, Math.max(0, Math.min(MINUTE_STEPS - 1, (int) (sc.minuteGone * MINUTE_STEPS))));
         // The sand, or the seconds ring: sixty pictures that step on by themselves once a second
         views.setDisplayedChild(glass ? R.id.widget_sand_ink : R.id.widget_secs_ink, sc.second);
         views.setDisplayedChild(glass ? R.id.widget_sand_now : R.id.widget_secs_now, sc.second);
-        if (!full) {
-            manager.partiallyUpdateAppWidget(id, views);
-            return;
-        }
-
         views.setInt(R.id.widget_bg, "setColorFilter", p.bg);
         // with an hours ring, everything inside the minutes ring is shrunk to fit: padding does that
         int squeeze = Math.round(size * (1 - z.q) / 2);
