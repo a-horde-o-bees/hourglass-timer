@@ -16,11 +16,11 @@ It is a web app, and an Android package round it for Google Play that adds what 
 
 Set a time in any of three ways: press a saved time, press + or − above and below the hours, minutes or seconds (hold to keep going), or tap the time itself and type it on the number pad. Then press Start. Start becomes Pause, then Resume. Reset is always beside it and is greyed out when there is nothing to reset. While a countdown runs, + and − still work, and change what is left.
 
-When the time runs out the digits turn to the now colour, a sound plays and the phone vibrates if it can. Start again runs the same timer once more.
+When the time runs out the digits turn to the now colour and the rings flash: for a second every box and dot is in the now colour, for the next they are as the countdown left them, and so on until Reset or Start again. What else happens is the Alarm setting: **Silent** (nothing more), **Vibrate** (the phone buzzes, if it can) or **Sound** (a sound plays and the phone buzzes). Start again runs the same timer once more.
 
 Saved times are bubbles in one row; swipe it sideways for the rest. A fresh install has four: one, five and fifteen minutes, and an hour. When there are more than fit, an arrow at an end of the row says there are more that way; the arrows are signs, not buttons. They are always in order of length. The last bubble is Edit: the bubbles then wrap so all can be seen, each gets an × to remove it, and + Add opens the number pad to type a new one.
 
-Settings are in the ⋯ menu, in this order: timer (Countdown or Count-up), appearance (Auto, Light or Dark), colour (the now colour, one of eight), sound, typeface, motion, and Reset to Defaults. Reset to Defaults returns every setting to a fresh install's; the saved times and the time loaded are kept.
+Settings are in the ⋯ menu, in this order: timer (Countdown or Count-up), appearance (Auto, Light or Dark), colour (the now colour, one of eight), alarm (Silent, Vibrate or Sound), typeface, motion, and Reset to Defaults. Reset to Defaults returns every setting to a fresh install's; the saved times and the time loaded are kept.
 
 ## Design notes
 
@@ -33,6 +33,10 @@ Settings are in the ⋯ menu, in this order: timer (Countdown or Count-up), appe
 **The hours ring is only there when there are hours.** For a timer under an hour the minutes take the outer ring and the glass grows into the room that leaves, so the part that matters is larger.
 
 **The boxes run clockwise from the top, and a countdown takes them away anticlockwise.** A 25-minute timer fills the first 25 places of the ring, the way a clock's numbers run; the box furthest round goes first and the last one left is at twelve o'clock. Counting up adds them in the same direction they were laid out. (The first version ended the run at the top instead, so the boxes stretched back anticlockwise from twelve; it read as a ring wound the wrong way.) The length of the arc of boxes is the length of the timer.
+
+**The end is shown, whatever the alarm is set to.** A timer set to Silent still has to say it is over, so the rings flash, changing once a second, in the app and on the widgets. Lit, every box and dot is in the now colour; unlit, they are as the countdown left them. A change once a second is slow enough to be calm and is far below the rate that can trouble people sensitive to flashing; with Motion set to Reduced the rings stay lit and do not blink.
+
+**Silent, Vibrate or Sound, as a phone's own ringer has.** It was a Sound switch at first, and off still buzzed. The three choices say what each does. Sound includes the buzz, as a ringing phone usually vibrates too.
 
 **The places a countdown does not use are dots.** A short timer has one or two boxes, and on their own they floated above the glass with nothing to say they were part of a ring. A small faint dot in every unused place makes the ring whole. Two other ways were tried first. Ghost boxes, a faint outline in each unused place, were dropped because a drained box is also an empty outline and the two ran together. A track, a thin circle either side of each ring, was built and dropped because the extra lines and the room they needed made the glass smaller. A dot cannot be mistaken for a box and takes no room. Counting up shows every place as a box, so it has no dots.
 
@@ -61,7 +65,7 @@ Settings are in the ⋯ menu, in this order: timer (Countdown or Count-up), appe
 The package for Google Play is the web app shown full-screen, plus native code for two things. The detail is in [`packaging/android-twa/README.md`](packaging/android-twa/README.md).
 
 - **Two widgets,** each holding one saved time. **Hourglass timer** is the app's picture in small: the rings, the glass with its sand, and the time beneath. **Digital timer** has the time large in the middle, with the seconds as a ring inside the minutes. A tap starts the countdown, another pauses it, another carries on; a mark in the corner resets it. Each widget's time, colour and sound are set on a short screen when it is placed.
-- **An alarm at the end.** When a widget's countdown reaches zero, the phone sounds its alarm tone and vibrates, locked or not, and shows a notification with Dismiss and Start again. A countdown started in the app does the same: the page hands its end time to the native code, which sets the alarm.
+- **An alarm at the end.** When a widget's countdown reaches zero, the phone shows a notification with Dismiss and Start again, locked or not, and the widget's rings flash until it is tapped or reset. With the alarm set to Sound the phone also plays its alarm tone and vibrates, with Vibrate it only vibrates, and with Silent it does neither. A countdown started in the app does the same: the page hands its end time to the native code, which sets the alarm.
 
 ## What it cannot do
 

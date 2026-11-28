@@ -141,6 +141,12 @@ const layout = (name, what, moving, text) => fs.writeFileSync(path.join(res, 'la
     <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent" android:padding="@dimen/widget_padding">
         <ImageView android:id="@+id/widget_rings" android:layout_width="match_parent" android:layout_height="match_parent"
             android:scaleType="fitCenter" android:importantForAccessibility="no" />
+        <!-- When the countdown has run out: the rings lit in the now colour, shown and taken away a second at a time -->
+        <ViewFlipper android:id="@+id/widget_flash" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:autoStart="true" android:flipInterval="1000" android:visibility="gone">
+            <ImageView android:id="@+id/widget_flash_on" ${img} />
+            <ImageView android:id="@+id/widget_flash_off" ${img} />
+        </ViewFlipper>
         <!-- Padded by TimerWidget when there is an hours ring, which shrinks everything in it to fit inside -->
         <FrameLayout android:id="@+id/widget_scaled" android:layout_width="match_parent" android:layout_height="match_parent">
 ${flipper('widget_minute', 60000 / MINUTE_STEPS, MINUTE_STEPS, k => `tw_minute_00_${k}`)}

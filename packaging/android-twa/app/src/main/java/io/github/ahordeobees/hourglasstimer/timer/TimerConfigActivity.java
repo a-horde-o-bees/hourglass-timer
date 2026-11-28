@@ -23,7 +23,7 @@ import android.view.View;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.Switch;
+import android.widget.RadioGroup;
 
 import java.util.Locale;
 
@@ -38,6 +38,7 @@ import io.github.ahordeobees.hourglasstimer.R;
  * the "time's up" notification is what makes the sound.
  */
 public class TimerConfigActivity extends Activity {
+    private static final int[] ALARMS = {R.id.config_alarm_silent, R.id.config_alarm_vibrate, R.id.config_alarm_sound};   // in the order of Timers.SILENT, VIBRATE, SOUND
     private int id = AppWidgetManager.INVALID_APPWIDGET_ID, face, colour = TimerRenderer.Palette.DEFAULT;
     private final View[] blocks = new View[TimerRenderer.Palette.COUNT];
     private EditText hours, minutes, seconds;
@@ -69,7 +70,7 @@ public class TimerConfigActivity extends Activity {
         hours.addTextChangedListener(typed);
         minutes.addTextChangedListener(typed);
         seconds.addTextChangedListener(typed);
-        ((Switch) findViewById(R.id.config_sound)).setChecked(t.sound);
+        ((RadioGroup) findViewById(R.id.config_alarm)).check(ALARMS[t.alert]);
 
         float dp = getResources().getDisplayMetrics().density;
         LinearLayout row = (LinearLayout) findViewById(R.id.config_colours);
@@ -140,7 +141,8 @@ public class TimerConfigActivity extends Activity {
         Timers.T t = Timers.load(this, key);
         t.total = total;
         t.colour = colour;
-        t.sound = ((Switch) findViewById(R.id.config_sound)).isChecked();
+        int chosen = ((RadioGroup) findViewById(R.id.config_alarm)).getCheckedRadioButtonId();
+        t.alert = chosen == R.id.config_alarm_silent ? Timers.SILENT : chosen == R.id.config_alarm_vibrate ? Timers.VIBRATE : Timers.SOUND;
         Timers.save(this, t);
         Timers.reset(this, key);            // a new time or colour starts the widget afresh, and redraws it
         setResult(RESULT_OK, new Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id));

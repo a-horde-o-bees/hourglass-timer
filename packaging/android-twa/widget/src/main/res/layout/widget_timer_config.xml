@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- A picture of the widget, the time typed into three boxes, the app's eight colours in a row
-     (TimerConfigActivity fills that in) and whether the end makes a sound. -->
+     (TimerConfigActivity fills that in) and what the end does: nothing more, a buzz, or the alarm sound. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="wrap_content">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -39,8 +39,15 @@
             android:text="@string/config_colour" android:textAppearance="?android:attr/textAppearanceMedium" />
         <LinearLayout android:id="@+id/config_colours" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="6dp" android:orientation="horizontal" android:contentDescription="@string/config_colour" />
-        <Switch android:id="@+id/config_sound" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="14dp" android:text="@string/config_sound" android:textAppearance="?android:attr/textAppearanceMedium" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="14dp"
+            android:text="@string/config_alarm" android:textAppearance="?android:attr/textAppearanceMedium" />
+        <!-- One of three, drawn as the app draws its choices: a row of labels with the chosen one filled in -->
+        <RadioGroup android:id="@+id/config_alarm" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="6dp" android:orientation="horizontal" android:background="@drawable/config_seg" android:padding="3dp">
+            <RadioButton android:id="@+id/config_alarm_silent" style="@style/WidgetConfigChoice" android:text="@string/config_alarm_silent" />
+            <RadioButton android:id="@+id/config_alarm_vibrate" style="@style/WidgetConfigChoice" android:text="@string/config_alarm_vibrate" />
+            <RadioButton android:id="@+id/config_alarm_sound" style="@style/WidgetConfigChoice" android:text="@string/config_alarm_sound" />
+        </RadioGroup>
         <Button android:id="@+id/config_done" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="14dp" android:text="@string/config_done" />
     </LinearLayout>

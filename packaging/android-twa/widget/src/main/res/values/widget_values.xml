@@ -15,16 +15,21 @@
     <string name="config_minutes">Minutes</string>
     <string name="config_seconds">Seconds</string>
     <string name="config_colour">Colour</string>
-    <string name="config_sound">Sound at the end</string>
+    <string name="config_alarm">Alarm at the end</string>
+    <string name="config_alarm_silent">Silent</string>
+    <string name="config_alarm_vibrate">Vibrate</string>
+    <string name="config_alarm_sound">Sound</string>
     <string name="config_no_time">Enter a time of at least one second.</string>
     <string name="config_done">Done</string>
     <string-array name="widget_colours">
         <item>Red</item><item>Orange</item><item>Yellow</item><item>Green</item><item>Cyan</item><item>Blue</item><item>Violet</item><item>Pink</item>
     </string-array>
     <string name="alarm_channel">Timer finished</string>
-    <string name="alarm_channel_quiet">Timer finished, without sound</string>
+    <string name="alarm_channel_quiet">Timer finished, vibration only</string>
+    <string name="alarm_channel_silent">Timer finished, silent</string>
     <string name="alarm_channel_about">Shown, with the alarm sound, when a countdown reaches zero.</string>
-    <string name="alarm_channel_quiet_about">Shown when a countdown whose sound is switched off reaches zero.</string>
+    <string name="alarm_channel_quiet_about">Shown, with a buzz and no sound, when a countdown set to Vibrate reaches zero.</string>
+    <string name="alarm_channel_silent_about">Shown, with no sound and no buzz, when a countdown set to Silent reaches zero.</string>
     <string name="alarm_title">Time\'s up</string>
     <string name="alarm_text">%s timer</string>
     <string name="alarm_dismiss">Dismiss</string>
@@ -36,4 +41,14 @@
     <dimen name="widget_padding">8dp</dimen>
     <dimen name="widget_corner">24dp</dimen>
     <style name="WidgetConfig" parent="@android:style/Theme.DeviceDefault.Light.Dialog.MinWidth" />
+    <style name="WidgetConfigChoice">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:button">@null</item>
+        <item name="android:background">@drawable/config_seg_item</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@color/config_seg_text</item>
+        <item name="android:textSize">15sp</item>
+    </style>
 </resources>

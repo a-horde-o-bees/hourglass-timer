@@ -14,7 +14,8 @@ import android.os.Bundle;
  * here. This screen shows nothing: it sets or clears the alarm (Timers.setApp) and closes at once,
  * leaving the app where it was.
  *
- *   hourglasstimer://timer/set?end=<when it ends, in milliseconds by the clock>&total=<its length in seconds>&sound=<1 or 0>
+ *   hourglasstimer://timer/set?end=<when it ends, in milliseconds by the clock>&total=<its length in seconds>&alert=<silent, vibrate or sound>
+ *   (and sound=<1 or 0>, which is all a page from before the three-way choice sends: 0 meant a buzz without the sound)
  *   hourglasstimer://timer/clear
  *
  * Anything on the phone can open such a link, so nothing is trusted beyond what is checked here, and
@@ -31,7 +32,10 @@ public class HandoffActivity extends Activity {
                 if ("/set".equals(link.getPath())) {
                     long end = Long.parseLong(link.getQueryParameter("end")), total = Long.parseLong(link.getQueryParameter("total"));
                     if (total > 0 && total <= Timers.MAX / 1000) {
-                        Timers.setApp(this, end, total * 1000, !"0".equals(link.getQueryParameter("sound")));
+                        String how = link.getQueryParameter("alert");
+                        int alert = "silent".equals(how) ? Timers.SILENT : "vibrate".equals(how) ? Timers.VIBRATE : "sound".equals(how) ? Timers.SOUND
+                                : "0".equals(link.getQueryParameter("sound")) ? Timers.VIBRATE : Timers.SOUND;
+                        Timers.setApp(this, end, total * 1000, alert);
                         // The sound at the end is a notification's, and from Android 13 the app has to ask to show them
                         ask = Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
                                 && !getPreferences(MODE_PRIVATE).getBoolean("asked", false);
