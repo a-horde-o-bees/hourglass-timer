@@ -24,8 +24,7 @@ const { SAND, SHW, SROWS } = new Function(html.slice(from, to) + '; return { SAN
 const C = 500, D = 500 - 1000 * 0.012, TAU = Math.PI * 2, K60 = TAU / 60 * 0.76, GP = D * 0.052, G = D * 0.062;
 const RM = (D - GP) / (1 + K60 / 2), SM = K60 * RM;            // the minutes ring and its boxes
 const INNER = RM - SM / 2 - GP * 1.3;                          // the room inside it
-const TRACK = RM - SM / 2 - GP;                                // the circle inside the minutes ring: a ring has the gap GP either side
-const RS = (TRACK - GP) / (1 + 0.9 * K60 / 2), SS = 0.9 * K60 * RS;   // the seconds ring and its boxes
+const RS = (RM - SM / 2 - G) / (1 + 0.9 * K60 / 2), SS = 0.9 * K60 * RS;   // the seconds ring and its boxes
 const GLASS_UP = 0.16, GLASS_ROOM = 0.78;                      // the glass sits a little high and small, to leave room for the time beneath
 const n = v => +v.toFixed(1), two = k => String(k).padStart(2, '0');
 

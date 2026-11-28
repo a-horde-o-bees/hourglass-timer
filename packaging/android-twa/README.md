@@ -100,7 +100,7 @@ The package carries two widgets, named for what they show in the widget picker, 
 - **Hourglass timer** is the app's picture in small: the minutes as a ring, the hours as a ring outside it when the time is an hour or more, the glass with its sand in the middle and the time beneath.
 - **Digital timer** has the time large in the middle with the length it was set to beneath ("of 25:00"), inside a ring of seconds, inside the ring of minutes.
 
-Both follow the app's rules for a countdown: the boxes run clockwise from the top and are taken away anticlockwise, so the last one left is at the top; places the timer does not use are not drawn; each ring runs in a track of thin circles; and a timer of 01:30:20 counts off its odd 20 seconds first. The digital widget's seconds ring drains the same way.
+Both follow the app's rules for a countdown: the boxes run clockwise from the top and are taken away anticlockwise, so the last one left is at the top; places the timer does not use are marked with a dot each (a little larger than the app's, to read at a widget's size); and a timer of 01:30:20 counts off its odd 20 seconds first. The digital widget's seconds ring drains the same way.
 
 **Using one.** A tap anywhere starts the countdown; another pauses it; another carries on. The mark at the bottom left shows what a tap will do (play or pause). The mark at the bottom right resets it to its full time, running or not. When the countdown reaches zero the time turns to the now colour and stays there until it is tapped, which starts it again, or reset. A tap never opens the app.
 

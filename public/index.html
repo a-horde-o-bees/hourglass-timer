@@ -647,7 +647,18 @@ button:focus-visible{outline:2px solid var(--pulse);outline-offset:2px}
   // that has passed, 0 for the one in progress (f of the way through) and 1 for one still to come.
   // Places are numbered clockwise from the top. back: the ring is being taken away anticlockwise (a
   // countdown), so each block faces the other way and its edge retreats toward the top.
+  // A countdown's blocks take the first places and the rest are marked with a dot each, so that the ring
+  // is whole however short the timer: one minute is a block and fifty-nine dots, not a block on its own.
+  const GHOST = 0.15, GHOST_ALPHA = 0.3;                 // a dot's radius as a share of a block; how strongly it is drawn
   function drawRing(cx, cy, R, n, s, blocks, back) {
+    if (back) {
+      ctx.save(); ctx.globalAlpha = GHOST_ALPHA; ctx.fillStyle = C.ink;
+      for (let i = blocks.length; i < n; i++) {
+        const a = -Math.PI / 2 + i / n * TAU;
+        ctx.beginPath(); ctx.arc(cx + R * Math.cos(a), cy + R * Math.sin(a), s * GHOST, 0, TAU); ctx.fill();
+      }
+      ctx.restore();
+    }
     for (const b of blocks) {
       const a = -Math.PI / 2 + b.place / n * TAU;
       ringCell(cx + R * Math.cos(a), cy + R * Math.sin(a), s, a + (back ? -1 : 1) * Math.PI / 2, b.kind, b.f, 1);
@@ -878,8 +889,8 @@ button:focus-visible{outline:2px solid var(--pulse);outline-offset:2px}
   // Counting down, a timer is cut up the way its own digits count: the odd seconds go first, then the
   // odd minutes, then the whole hours. So 01:30:20 is a part hour of 30:20 and then one full hour, and
   // that part hour is a part minute of 20 seconds and then thirty full minutes. A ring holds the unit in
-  // progress and the whole ones still to come, and nothing else: places the timer does not use are not
-  // drawn. The blocks start at the top and run clockwise, as the numbers on a clock do, and a countdown
+  // progress and the whole ones still to come; the places the timer does not use are dots (drawRing).
+  // The blocks start at the top and run clockwise, as the numbers on a clock do, and a countdown
   // takes them away anticlockwise: the block furthest round goes first and the last one left is the box
   // at twelve o'clock. A part unit is drawn as an ordinary unit already under way: twenty odd seconds
   // are a sixty-second glass with twenty left in it.
@@ -934,19 +945,16 @@ button:focus-visible{outline:2px solid var(--pulse);outline-offset:2px}
       const Rm = (R1 + room) / 2, sM = Math.min(K60 * Rm, R1 - room - 2 * gp);
       circle(D); drawRing(cx, cy, Rh, 24, sH, sc.hours, sc.back);
       circle(R1); drawRing(cx, cy, Rm, 60, sM, sc.mins, sc.back);
-      circle(room);
       edgeLabel(cx, cy - D, 'Hours', false, 1, Math.min(fs, D * 0.11));
       edgeLabel(cx, cy - R1, 'Minutes', false, 1, Math.min(fs, R1 * 0.11));
     } else {
       // no hours to show: the minutes take the outer ring and the glass grows into the room that leaves
       const Rm = (D - gp) / (1 + K60 / 2), sM = K60 * Rm;
-      room = Rm - sM / 2 - gp;
+      room = Rm - sM / 2 - gp * 1.3;
       circle(D); drawRing(cx, cy, Rm, 60, sM, sc.mins, sc.back);
-      circle(room);
       edgeLabel(cx, cy - D, 'Minutes', false, 1, Math.min(fs, D * 0.11));
     }
-    // each ring runs in a track, a circle either side of it; the glass keeps clear of the innermost
-    drawHourglass(cx, cy, room - gp * 1.3, sc.glass.time, 1, 1, sc.glass);
+    drawHourglass(cx, cy, room, sc.glass.time, 1, 1, sc.glass);
   }
 
   /* ---------- drawing ---------- */

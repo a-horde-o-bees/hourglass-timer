@@ -10,7 +10,7 @@ It is a web app, and an Android package round it for Google Play that adds what 
 
 - **The time** is at the top, centred over the picture, as hours, minutes and seconds.
 - **The glass** is the seconds of the minute in progress. A square of sand falls each second, and the glass turns over when the minute ends.
-- **The rings** are minutes and, when the timer is an hour or longer, hours. The boxes run clockwise from the top. A countdown's boxes start full and are taken away anticlockwise, so the last one left is at the top; counting up, they start empty and fill clockwise. The one in progress is in the now colour. Each ring runs in a track, a thin circle either side of it.
+- **The rings** are minutes and, when the timer is an hour or longer, hours. The boxes run clockwise from the top. A countdown's boxes start full and are taken away anticlockwise, so the last one left is at the top; counting up, they start empty and fill clockwise. The one in progress is in the now colour. The places a countdown does not use are marked with a small dot each, so the ring is always whole.
 
 ## Using it
 
@@ -32,9 +32,9 @@ Settings are in the ⋯ menu, in this order: timer (Countdown or Count-up), appe
 
 **The hours ring is only there when there are hours.** For a timer under an hour the minutes take the outer ring and the glass grows into the room that leaves, so the part that matters is larger.
 
-**The boxes run clockwise from the top, and a countdown takes them away anticlockwise.** A 25-minute timer fills the first 25 places of the ring, the way a clock's numbers run; the box furthest round goes first and the last one left is at twelve o'clock. Counting up adds them in the same direction they were laid out. (The first version ended the run at the top instead, so the boxes stretched back anticlockwise from twelve; it read as a ring wound the wrong way.) Places the timer does not use are not drawn at all: the length of the arc is then the length of the timer. Ghost boxes in the unused places were mocked up and dropped, because a ghost and a box not yet reached looked alike.
+**The boxes run clockwise from the top, and a countdown takes them away anticlockwise.** A 25-minute timer fills the first 25 places of the ring, the way a clock's numbers run; the box furthest round goes first and the last one left is at twelve o'clock. Counting up adds them in the same direction they were laid out. (The first version ended the run at the top instead, so the boxes stretched back anticlockwise from twelve; it read as a ring wound the wrong way.) The length of the arc of boxes is the length of the timer.
 
-**Each ring runs in a track.** A circle is drawn either side of a ring: outside the hours, between hours and minutes, and between the minutes and the glass. A short timer has one or two boxes, and without the track they floated above the glass with nothing to say they were part of a ring.
+**The places a countdown does not use are dots.** A short timer has one or two boxes, and on their own they floated above the glass with nothing to say they were part of a ring. A small faint dot in every unused place makes the ring whole. Two other ways were tried first. Ghost boxes, a faint outline in each unused place, were dropped because a drained box is also an empty outline and the two ran together. A track, a thin circle either side of each ring, was built and dropped because the extra lines and the room they needed made the glass smaller. A dot cannot be mistaken for a box and takes no room. Counting up shows every place as a box, so it has no dots.
 
 **The odd parts go first, as the digits do.** A timer of 01:30:20 counts off its 20 seconds, then its 30 minutes, then its hour. A ring holds the unit in progress and the whole ones still to come, so that timer shows two hour boxes: the part hour under way and one full hour. A part unit is drawn as an ordinary one already under way: the twenty odd seconds are a sixty-second glass with twenty left in the top.
 
