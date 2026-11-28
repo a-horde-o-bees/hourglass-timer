@@ -154,14 +154,20 @@ public abstract class TimerWidget extends AppWidgetProvider {
             views.setTextColor(R.id.widget_note, p.muted);
         }
 
-        // Run out: the rings flash, lit for a second and as they were left for the next, until the widget is
-        // tapped or reset. The home screen does the flashing by itself, as it steps the sand.
-        boolean over = t.state == Timers.DONE;
+        // Run out, with Blink on: for a second every ring is full of boxes in the now colour, and the sand
+        // with them; for the next everything is as the countdown left it; and so on until the widget is
+        // tapped or reset. The home screen does the blinking by itself, as it steps the sand.
+        boolean over = t.state == Timers.DONE && t.blink;
         if (over) {
             views.setImageViewBitmap(R.id.widget_flash_on, TimerRenderer.flash(size, face, p, sc));
             views.setDisplayedChild(R.id.widget_flash, 0);
+            if (glass) {
+                views.setInt(R.id.widget_flash_sand_on, "setColorFilter", p.now);
+                views.setDisplayedChild(R.id.widget_flash_sand, 0);
+            }
         }
         views.setViewVisibility(R.id.widget_flash, over ? View.VISIBLE : View.GONE);
+        if (glass) views.setViewVisibility(R.id.widget_flash_sand, over ? View.VISIBLE : View.GONE);
 
         views.setImageViewResource(R.id.widget_mark, running ? R.drawable.widget_pause : R.drawable.widget_play);
         views.setInt(R.id.widget_mark, "setColorFilter", p.muted);

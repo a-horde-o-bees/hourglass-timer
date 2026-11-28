@@ -92,6 +92,8 @@ for (let k = 0; k <= 60; k++) {
   const above = k < 60 ? resting(SAND.seconds[k]).map(q => full(top(q.r, q.c))).join('') : '';
   drawable(`tw_sand_rest_${two(k)}`, `the glass at rest with ${k} fallen`, glassPath + part(above, WHITE) + part(fallenBy(k), line(sline) + FAINT));
 }
+// when a finished countdown blinks: all sixty squares, fallen and full
+drawable('tw_sand_lit', 'the fallen sand, every square full', part(SAND.drops.map(d => full(bottom(...d.rest))).join(''), WHITE));
 
 /* ---------- the seconds ring ---------- */
 // The seconds run clockwise from the top and are taken away anticlockwise, as the minutes are: second j
@@ -141,7 +143,7 @@ const layout = (name, what, moving, text) => fs.writeFileSync(path.join(res, 'la
     <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent" android:padding="@dimen/widget_padding">
         <ImageView android:id="@+id/widget_rings" android:layout_width="match_parent" android:layout_height="match_parent"
             android:scaleType="fitCenter" android:importantForAccessibility="no" />
-        <!-- When the countdown has run out: the rings lit in the now colour, shown and taken away a second at a time -->
+        <!-- When the countdown has run out: every ring full of boxes in the now colour, shown and taken away a second at a time -->
         <ViewFlipper android:id="@+id/widget_flash" android:layout_width="match_parent" android:layout_height="match_parent"
             android:autoStart="true" android:flipInterval="1000" android:visibility="gone">
             <ImageView android:id="@+id/widget_flash_on" ${img} />
@@ -171,7 +173,13 @@ layout('widget_timer_glass', 'the Hourglass timer, with the seconds as sand and 
   flipper('widget_sand_ink', 1000, 60, k => `tw_sand_ink_${two(k)}`) + '\n' + flipper('widget_sand_now', 1000, 60, k => `tw_sand_now_${two(k)}`) + `
             <!-- the sand when nothing is running: one still picture, and the square of the second it was paused in -->
             <ImageView android:id="@+id/widget_still_ink" ${img} />
-            <ImageView android:id="@+id/widget_still_now" ${img} android:visibility="gone" />`, time);
+            <ImageView android:id="@+id/widget_still_now" ${img} android:visibility="gone" />
+            <!-- the sand lit, in step with the rings, when a finished countdown blinks -->
+            <ViewFlipper android:id="@+id/widget_flash_sand" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:autoStart="true" android:flipInterval="1000" android:visibility="gone">
+                <ImageView android:id="@+id/widget_flash_sand_on" ${img} android:src="@drawable/tw_sand_lit" />
+                <ImageView android:id="@+id/widget_flash_sand_off" ${img} />
+            </ViewFlipper>`, time);
 layout('widget_timer_digits', 'the Digital timer, with the seconds as a ring and the time in the middle.',
   flipper('widget_secs_ink', 1000, 60, k => `tw_secs_ink_${two(k)}`) + '\n' + flipper('widget_secs_now', 1000, 60, k => `tw_secs_now_${two(k)}`), time + `
         <TextView android:id="@+id/widget_note" android:layout_width="wrap_content" android:layout_height="wrap_content"

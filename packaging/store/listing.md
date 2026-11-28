@@ -54,7 +54,7 @@ The package's manifest asks for these. The first needs a declaration in Play Con
 | `SCHEDULE_EXACT_ALARM`, on Android 12 only | The same, on the one Android version that has no `USE_EXACT_ALARM` | Covered by the same declaration |
 | `POST_NOTIFICATIONS` | The alarm at the end is a notification with the alarm sound. Android 13 and later ask the user to allow notifications; the app asks when a widget's settings are saved, or the first time a countdown is started in the app | Nothing to declare |
 | `RECEIVE_BOOT_COMPLETED` | To set a running countdown's alarm again after the phone restarts | Nothing to declare |
-| `VIBRATE` | The alarm vibrates, when it is set to Vibrate or Sound | Nothing to declare |
+| `VIBRATE` | The alarm vibrates, when Vibrate is switched on | Nothing to declare |
 
 **Text for the exact alarm declaration:**
 

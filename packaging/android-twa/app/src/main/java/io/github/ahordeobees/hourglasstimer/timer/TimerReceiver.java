@@ -33,8 +33,9 @@ public class TimerReceiver extends BroadcastReceiver {
     static final String ACTION_RESET = "io.github.ahordeobees.hourglasstimer.timer.RESET";
     static final String ACTION_DISMISS = "io.github.ahordeobees.hourglasstimer.timer.DISMISS";
     static final String ACTION_AGAIN = "io.github.ahordeobees.hourglasstimer.timer.AGAIN";
-    // One channel for each choice of the Alarm setting: Android fixes a channel's sound and buzz when it is made
-    static final String CHANNEL = "timer_done", CHANNEL_QUIET = "timer_done_quiet", CHANNEL_SILENT = "timer_done_silent";
+    // One channel for each pairing of Sound and Vibrate: Android fixes a channel's sound and buzz when it is made.
+    // Both; the sound alone; the buzz alone; neither.
+    static final String CHANNEL = "timer_done", CHANNEL_SOUND = "timer_done_sound", CHANNEL_QUIET = "timer_done_quiet", CHANNEL_SILENT = "timer_done_silent";
     private static final long[] BUZZ = {0, 400, 200, 400, 200, 800};
     private static final long RING_FOR = 5 * 60 * 1000L;
 
@@ -138,7 +139,13 @@ public class TimerReceiver extends BroadcastReceiver {
         silent.setSound(null, null);
         silent.enableVibration(false);
         silent.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+        NotificationChannel sound = new NotificationChannel(CHANNEL_SOUND, c.getString(R.string.alarm_channel_sound), NotificationManager.IMPORTANCE_HIGH);
+        sound.setDescription(c.getString(R.string.alarm_channel_sound_about));
+        sound.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM), alarm);
+        sound.enableVibration(false);
+        sound.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
         notes.createNotificationChannel(loud);
+        notes.createNotificationChannel(sound);
         notes.createNotificationChannel(quiet);
         notes.createNotificationChannel(silent);
     }
@@ -149,7 +156,7 @@ public class TimerReceiver extends BroadcastReceiver {
         NotificationManager notes = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         if (notes == null) return;
         channels(c, notes);
-        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, t.alert == Timers.SOUND ? CHANNEL : t.alert == Timers.VIBRATE ? CHANNEL_QUIET : CHANNEL_SILENT) : new Notification.Builder(c);
+        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, t.sound ? (t.vibrate ? CHANNEL : CHANNEL_SOUND) : t.vibrate ? CHANNEL_QUIET : CHANNEL_SILENT) : new Notification.Builder(c);
         b.setSmallIcon(R.drawable.widget_notify)
                 .setContentTitle(c.getString(R.string.alarm_title))
                 .setContentText(c.getString(R.string.alarm_text, TimerWidget.format(t.total)))
@@ -170,14 +177,14 @@ public class TimerReceiver extends BroadcastReceiver {
         else {
             // before channels, the sound and the buzz belong to the notification itself
             b.setPriority(Notification.PRIORITY_HIGH);
-            if (t.alert != Timers.SILENT) b.setVibrate(BUZZ);
-            if (t.alert == Timers.SOUND) {
+            if (t.vibrate) b.setVibrate(BUZZ);
+            if (t.sound) {
                 Uri sound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
                 b.setSound(sound, new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
             }
         }
         Notification note = b.build();
-        if (t.alert == Timers.SOUND) note.flags |= Notification.FLAG_INSISTENT;      // keeps sounding until it is dealt with
+        if (t.sound) note.flags |= Notification.FLAG_INSISTENT;      // keeps sounding until it is dealt with
         notes.notify(noteId(t.key), note);
     }
 }

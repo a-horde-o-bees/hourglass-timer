@@ -11,7 +11,7 @@
     <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent" android:padding="@dimen/widget_padding">
         <ImageView android:id="@+id/widget_rings" android:layout_width="match_parent" android:layout_height="match_parent"
             android:scaleType="fitCenter" android:importantForAccessibility="no" />
-        <!-- When the countdown has run out: the rings lit in the now colour, shown and taken away a second at a time -->
+        <!-- When the countdown has run out: every ring full of boxes in the now colour, shown and taken away a second at a time -->
         <ViewFlipper android:id="@+id/widget_flash" android:layout_width="match_parent" android:layout_height="match_parent"
             android:autoStart="true" android:flipInterval="1000" android:visibility="gone">
             <ImageView android:id="@+id/widget_flash_on" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:importantForAccessibility="no" />
@@ -157,6 +157,12 @@
             <!-- the sand when nothing is running: one still picture, and the square of the second it was paused in -->
             <ImageView android:id="@+id/widget_still_ink" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:importantForAccessibility="no" />
             <ImageView android:id="@+id/widget_still_now" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:importantForAccessibility="no" android:visibility="gone" />
+            <!-- the sand lit, in step with the rings, when a finished countdown blinks -->
+            <ViewFlipper android:id="@+id/widget_flash_sand" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:autoStart="true" android:flipInterval="1000" android:visibility="gone">
+                <ImageView android:id="@+id/widget_flash_sand_on" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:importantForAccessibility="no" android:src="@drawable/tw_sand_lit" />
+                <ImageView android:id="@+id/widget_flash_sand_off" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+            </ViewFlipper>
         </FrameLayout>
         <!-- Centred; TimerWidget sizes it and pads it into place -->
         <Chronometer android:id="@+id/widget_time" android:layout_width="wrap_content" android:layout_height="wrap_content"

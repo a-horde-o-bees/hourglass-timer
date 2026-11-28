@@ -151,24 +151,18 @@ final class TimerRenderer {
     }
 
     /**
-     * The rings lit, for a countdown that has run out: every dot and every box in the now colour. The
-     * widget shows this over the rings for a second, takes it away for a second, and so on, so that
-     * the end is noticed even with the alarm set to Silent.
+     * The rings lit, for a countdown that has run out: every place of every ring on show holds a full
+     * box in the now colour, whatever was there. The widget shows this over the rings for a second,
+     * takes it away for a second, and so on, so that the end is noticed without sound.
      */
     static Bitmap flash(int size, int face, Palette p, Scene sc) {
         Bitmap bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(bitmap);
         Sizes z = new Sizes(size, sc.hours > 0);
         float hair = Math.max(1f, size / 320f);
-        Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG);
-        dot.setColor(p.now);
         Palette lit = new Palette(p.bg, p.now, p.muted, p.now);          // a box "still to come" is a full one, so in this palette it is a full one in the now colour
-        for (int place = 0; place < (sc.hours > 0 ? 24 : 0); place++) {
-            if (place < sc.hours) ringBox(canvas, lit, z.c, z.rh, place, 24, z.sh, 1, 0, hair); else ringDot(canvas, dot, z.c, z.rh, place, 24, z.sh);
-        }
-        for (int place = 0; place < 60; place++) {
-            if (place < sc.minutes) ringBox(canvas, lit, z.c, z.rm(), place, 60, z.sm(), 1, 0, hair); else ringDot(canvas, dot, z.c, z.rm(), place, 60, z.sm());
-        }
+        for (int place = 0; place < (sc.hours > 0 ? 24 : 0); place++) ringBox(canvas, lit, z.c, z.rh, place, 24, z.sh, 1, 0, hair);
+        for (int place = 0; place < 60; place++) ringBox(canvas, lit, z.c, z.rm(), place, 60, z.sm(), 1, 0, hair);
         if (face == DIGITS) for (int place = 0; place < 60; place++) ringBox(canvas, lit, z.c, z.rs(), place, 60, z.ss(), 1, 0, hair);
         return bitmap;
     }

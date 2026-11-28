@@ -131,6 +131,7 @@ canvas{display:block;width:100%;height:100%}
 .colour{-webkit-appearance:none;appearance:none;position:relative;flex:1;height:36px;padding:0;border:0;border-radius:10px;cursor:pointer}
 .colour[aria-checked="true"]::after{content:"";position:absolute;inset:-5px;border:2px solid var(--ink);border-radius:14px}
 .textbtn{font:inherit;font-size:.86rem;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 13px;border-radius:10px;cursor:pointer}
+.toggle{display:flex;align-items:center;gap:10px;font-size:.9rem;cursor:pointer}
 .switch{width:48px;height:28px;border-radius:14px;border:0;background:var(--line);position:relative;cursor:pointer;flex:none}
 .switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--surface);transition:transform .2s}
 .switch[aria-checked="true"]{background:var(--pulse)}
@@ -230,11 +231,11 @@ button:focus-visible{outline:2px solid var(--pulse);outline-offset:2px}
       <div class="colours" id="colours" role="radiogroup" aria-labelledby="coloursLabel"></div>
     </div>
     <div class="field">
-      <span class="label" id="alertLabel">Alarm<small>At the end</small></span>
-      <div class="seg" data-setting="alert" role="group" aria-labelledby="alertLabel">
-        <button data-value="silent">Silent</button>
-        <button data-value="vibrate">Vibrate</button>
-        <button data-value="sound">Sound</button>
+      <span class="label" id="alarmLabel">Alarm<small>When the time runs out</small></span>
+      <div class="stack" role="group" aria-labelledby="alarmLabel">
+        <label class="toggle"><span id="blinkLabel">Blink</span><button class="switch" id="blink" role="switch" aria-checked="true" aria-labelledby="blinkLabel"></button></label>
+        <label class="toggle"><span id="vibrateLabel">Vibrate</span><button class="switch" id="vibrate" role="switch" aria-checked="true" aria-labelledby="vibrateLabel"></button></label>
+        <label class="toggle"><span id="soundLabel">Sound</span><button class="switch" id="sound" role="switch" aria-checked="true" aria-labelledby="soundLabel"></button></label>
       </div>
     </div>
     <div class="field">
@@ -313,10 +314,10 @@ button:focus-visible{outline:2px solid var(--pulse);outline-offset:2px}
     pink:   { light: '#F50088', dark: '#FF4298' },
   };
   // What a fresh install starts with. Appearance 'auto' and motion null both mean "follow the device".
-  // What happens when a countdown runs out, besides the rings flashing: nothing more, a buzz, or the
-  // sound and a buzz. (Only a phone can buzz, and not every phone's browser allows it.)
-  const ALERTS = ['silent', 'vibrate', 'sound'];
-  const DEFAULTS = { family: 'roboto', style: 'sans', motion: null, theme: 'auto', colour: 'red', countUp: false, alert: 'sound' };
+  // What happens when a countdown runs out: the rings blink, the phone buzzes, a sound plays. Each can be
+  // switched off by itself. (Only a phone can buzz, and not every phone's browser allows it.)
+  const ALARM = ['blink', 'vibrate', 'sound'];
+  const DEFAULTS = { family: 'roboto', style: 'sans', motion: null, theme: 'auto', colour: 'red', countUp: false, blink: true, vibrate: true, sound: true };
   const DEFAULT_PRESETS = [60, 300, 900, 3600];            // one, five and fifteen minutes, and an hour
   // The typefaces on offer: three families, each with a sans serif, a serif and a monospaced face.
   const FONTS = {
@@ -355,8 +356,8 @@ button:focus-visible{outline:2px solid var(--pulse);outline-offset:2px}
       if (['auto', 'light', 'dark'].includes(s.theme)) state.theme = s.theme;
       if (COLOURS[s.colour]) state.colour = s.colour;
       if (typeof s.countUp === 'boolean') state.countUp = s.countUp;
-      // a save from when this was a Sound switch: off still buzzed, so it becomes Vibrate
-      if (ALERTS.includes(s.alert)) state.alert = s.alert; else if (typeof s.sound === 'boolean') state.alert = s.sound ? 'sound' : 'vibrate';
+      // (a save from when there was only a Sound switch has no word on the other two, and keeps them on: it buzzed then too)
+      for (const k of ALARM) if (typeof s[k] === 'boolean') state[k] = s[k];
       if (Array.isArray(s.presets)) state.presets = [...new Set(s.presets.filter(v => whole(v, 1, MAX)))].sort((a, b) => a - b);
       if (whole(s.dur, 0, MAX)) state.dur = s.dur;
       const r = s.run;
@@ -369,7 +370,7 @@ button:focus-visible{outline:2px solid var(--pulse);outline-offset:2px}
     try {
       localStorage.setItem(STORE, JSON.stringify({
         family: state.family, style: state.style, motion: state.motion, theme: state.theme, colour: state.colour,
-        countUp: state.countUp, alert: state.alert, presets: state.presets, dur: state.dur, run: state.run,
+        countUp: state.countUp, blink: state.blink, vibrate: state.vibrate, sound: state.sound, presets: state.presets, dur: state.dur, run: state.run,
       }));
     } catch (e) {}
   }
@@ -428,7 +429,7 @@ button:focus-visible{outline:2px solid var(--pulse);outline-offset:2px}
   function alarmWanted() {
     const r = state.run;
     if (r && r.done) return null;
-    return r && !r.up && r.since ? `set?end=${Math.round(r.since + r.total * 1000 - r.base)}&total=${r.total}&sound=${state.alert === 'sound' ? 1 : 0}&alert=${state.alert}` : 'clear';
+    return r && !r.up && r.since ? `set?end=${Math.round(r.since + r.total * 1000 - r.base)}&total=${r.total}&sound=${state.sound ? 1 : 0}&vibrate=${state.vibrate ? 1 : 0}` : 'clear';
   }
   let handed = null, owed = null, handTimer = 0, handWaiting = false;
   try { handed = inApp ? alarmWanted() : null; } catch (e) {}      // as things stand on opening: nothing to say yet
@@ -471,7 +472,7 @@ button:focus-visible{outline:2px solid var(--pulse);outline-offset:2px}
     const r = state.run;
     r.base = endMs(r); r.since = null; r.done = true; r.at = Date.now();
     after(r.up ? 'Stopped at 24 hours' : 'Time\'s up');
-    if (!r.up && !quiet) { chime(); try { if (state.alert !== 'silent' && navigator.vibrate) navigator.vibrate([250, 120, 250, 120, 500]); } catch (e) {} }
+    if (!r.up && !quiet) { chime(); try { if (state.vibrate && navigator.vibrate) navigator.vibrate([250, 120, 250, 120, 500]); } catch (e) {} }
   }
   // + and − on a unit. Idle, they change the time loaded. During a countdown they change what is left:
   // the time already counted stays as it is and the length of the timer moves with what is left.
@@ -520,7 +521,7 @@ button:focus-visible{outline:2px solid var(--pulse);outline-offset:2px}
   // any touch while it runs does it instead. Without one the end is silent: the browser allows no more.
   document.addEventListener('pointerdown', () => { if (phase() === 'running') primeAudio(); }, { passive: true });
   function chime() {
-    if (state.alert !== 'sound' || !audio) return;
+    if (!state.sound || !audio) return;
     try {
       const t0 = audio.currentTime + 0.03;
       [0, 0.55, 1.1].forEach(at => [[880, 0], [1318.5, 0.16]].forEach(([hz, off]) => {
@@ -657,11 +658,16 @@ button:focus-visible{outline:2px solid var(--pulse);outline-offset:2px}
   // countdown), so each block faces the other way and its edge retreats toward the top.
   // A countdown's blocks take the first places and the rest are marked with a dot each, so that the ring
   // is whole however short the timer: one minute is a block and fifty-nine dots, not a block on its own.
-  // flash: the countdown is over and the ring is lit: every dot and every block in the now colour.
+  // flash: the countdown is over and the ring is lit: every one of its places is a full block in the now
+  // colour, whatever was there.
   const GHOST = 0.15, GHOST_ALPHA = 0.3;                 // a dot's radius as a share of a block; how strongly it is drawn
   function drawRing(cx, cy, R, n, s, blocks, back, flash) {
+    if (flash) {
+      for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + i / n * TAU; ringCell(cx + R * Math.cos(a), cy + R * Math.sin(a), s, a - Math.PI / 2, 0, 0, 1); }
+      return;
+    }
     if (back) {
-      ctx.save(); ctx.globalAlpha = flash ? 1 : GHOST_ALPHA; ctx.fillStyle = flash ? C.pulse : C.ink;
+      ctx.save(); ctx.globalAlpha = GHOST_ALPHA; ctx.fillStyle = C.ink;
       for (let i = blocks.length; i < n; i++) {
         const a = -Math.PI / 2 + i / n * TAU;
         ctx.beginPath(); ctx.arc(cx + R * Math.cos(a), cy + R * Math.sin(a), s * GHOST, 0, TAU); ctx.fill();
@@ -670,16 +676,16 @@ button:focus-visible{outline:2px solid var(--pulse);outline-offset:2px}
     }
     for (const b of blocks) {
       const a = -Math.PI / 2 + b.place / n * TAU;
-      ringCell(cx + R * Math.cos(a), cy + R * Math.sin(a), s, a + (back ? -1 : 1) * Math.PI / 2, flash ? 0 : b.kind, flash ? 0 : b.f, 1);
+      ringCell(cx + R * Math.cos(a), cy + R * Math.sin(a), s, a + (back ? -1 : 1) * Math.PI / 2, b.kind, b.f, 1);
     }
   }
-  // A countdown that has run out flashes until it is reset or started again, so that the end shows even
-  // with the alarm set to Silent: for a second every dot and block is in the now colour, for the next
-  // they are as the countdown left them. null when nothing is flashing. With Motion set to Reduced the
-  // rings stay lit and do not blink.
+  // A countdown that has run out blinks until it is reset or started again, unless Blink is switched off.
+  // For a second every ring on show is full of blocks in the now colour, and the sand with them; for the
+  // next everything is as the countdown left it. null when nothing is blinking. With Motion set to
+  // Reduced it stays lit and does not blink.
   function flashing(now) {
     const r = state.run;
-    if (!r || !r.done || r.up) return null;
+    if (!r || !r.done || r.up || !state.blink) return null;
     return !motionOn() || Math.floor(Math.max(0, now - (r.at || 0)) / 1000) % 2 === 0;
   }
 
@@ -812,7 +818,7 @@ button:focus-visible{outline:2px solid var(--pulse);outline-offset:2px}
     if (strong > 0.01) { ctx.globalAlpha = A * strong; ctx.lineWidth = 1.25; ctx.strokeStyle = C.ink; ctx.stroke(); }
 
     if (opt && (opt.frozen || opt.done)) {
-      if (opt.done) for (const d of SAND.drops) square(...botXY(...d.rest), false, 1);
+      if (opt.done) for (const d of SAND.drops) square(...botXY(...d.rest), !!opt.lit, opt.lit ? 0 : 1);   // lit: the countdown's end is blinking, and the sand with it
       else {
         // a full glass is shown settled, as it is a moment after it turns over, not as the heap it was
         for (const q of sec.start) {
@@ -943,7 +949,7 @@ button:focus-visible{outline:2px solid var(--pulse);outline-offset:2px}
       back: true, flash: !!flashing(now),
       hours: T >= 3600 ? hourLen.map((d, i) => ({ place: place(i, hourLen.length), kind: kind(i, hi), f: (3600 - d + t) / 3600 })) : null,
       mins: minLen.map((d, i) => ({ place: place(i, minLen.length), kind: kind(i, mi), f: (60 - d + s) / 60 })),
-      glass: { time: Math.min(59.999, 60 - minLen[mi] + s), frozen: idle, done, last: hi === hourLen.length - 1 && mi === minLen.length - 1 },
+      glass: { time: Math.min(59.999, 60 - minLen[mi] + s), frozen: idle, done, lit: !!flashing(now), last: hi === hourLen.length - 1 && mi === minLen.length - 1 },
     };
   }
 
@@ -1192,7 +1198,6 @@ button:focus-visible{outline:2px solid var(--pulse);outline-offset:2px}
     }
     state[k] = k === 'motion' ? b.dataset.value === 'full' : b.dataset.value;
     save(); syncUI();
-    if (k === 'alert') { if (state.alert === 'sound') primeAudio(); handOff(); }
   }));
   const setColour = k => { state.colour = k; save(); applyTheme(); };
   coloursEl.addEventListener('click', e => { const b = e.target.closest('.colour'); if (b) setColour(b.dataset.value); });
@@ -1203,6 +1208,7 @@ button:focus-visible{outline:2px solid var(--pulse);outline-offset:2px}
     const keys = Object.keys(COLOURS), k = keys[(keys.indexOf(state.colour) + d + keys.length) % keys.length];
     setColour(k); coloursEl.querySelector('[aria-checked="true"]').focus();
   });
+  for (const k of ALARM) $(k).addEventListener('click', () => { state[k] = !state[k]; if (k === 'sound' && state.sound) primeAudio(); save(); syncUI(); handOff(); dirty = true; });
   // Every setting back to a fresh install's. The saved times and the time loaded are kept.
   $('resetAll').addEventListener('click', () => {
     Object.assign(state, DEFAULTS);
@@ -1232,6 +1238,7 @@ button:focus-visible{outline:2px solid var(--pulse);outline-offset:2px}
       const val = seg.dataset.setting === 'motion' ? (motionOn() ? 'full' : 'reduced') : seg.dataset.setting === 'mode' ? (state.countUp ? 'up' : 'down') : state[seg.dataset.setting];
       seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.value === val ? 'true' : 'false'));
     });
+    for (const k of ALARM) $(k).setAttribute('aria-checked', state[k] ? 'true' : 'false');
     applyTheme();
     applyFont();
     syncTimer();

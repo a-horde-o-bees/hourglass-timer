@@ -27,7 +27,6 @@ import java.util.List;
  */
 final class Timers {
     static final int IDLE = 0, RUNNING = 1, PAUSED = 2, DONE = 3;
-    static final int SILENT = 0, VIBRATE = 1, SOUND = 2;   // the Alarm setting: nothing more, a buzz, or the alarm sound and a buzz
     static final String APP = "app";                    // the timer in the app itself, handed over by HandoffActivity
     static final long MAX = (24 * 3600 - 1) * 1000L;    // the longest a countdown can be, as in the app
     private static final String PREFS = "timers";
@@ -36,7 +35,7 @@ final class Timers {
         String key;
         long total = 300_000, endWall, endElapsed, left;   // milliseconds
         int state = IDLE, boot, colour = TimerRenderer.Palette.DEFAULT;
-        int alert = SOUND;                                  // what the end does besides the notification and the flashing rings
+        boolean blink = true, vibrate = true, sound = true; // what the end does besides its notification; each can be switched off by itself
     }
 
     private Timers() {}
@@ -61,15 +60,17 @@ final class Timers {
         t.left = s.getLong(key + ".left", 0);
         t.boot = s.getInt(key + ".boot", 0);
         t.colour = s.getInt(key + ".colour", t.colour);
-        // before there were three choices this was a Sound switch, and off still buzzed
-        t.alert = s.contains(key + ".alert") ? Math.max(SILENT, Math.min(SOUND, s.getInt(key + ".alert", SOUND))) : s.getBoolean(key + ".sound", true) ? SOUND : VIBRATE;
+        // (a widget saved when there was only a Sound switch has no word on the other two, and keeps them on: it buzzed then too)
+        t.blink = s.getBoolean(key + ".blink", true);
+        t.vibrate = s.getBoolean(key + ".vibrate", true);
+        t.sound = s.getBoolean(key + ".sound", true);
         return t;
     }
 
     static void save(Context c, T t) {
         prefs(c).edit().putLong(t.key + ".total", t.total).putInt(t.key + ".state", t.state).putLong(t.key + ".endWall", t.endWall)
                 .putLong(t.key + ".endElapsed", t.endElapsed).putLong(t.key + ".left", t.left).putInt(t.key + ".boot", t.boot)
-                .putInt(t.key + ".colour", t.colour).putInt(t.key + ".alert", t.alert).remove(t.key + ".sound").apply();
+                .putInt(t.key + ".colour", t.colour).putBoolean(t.key + ".blink", t.blink).putBoolean(t.key + ".vibrate", t.vibrate).putBoolean(t.key + ".sound", t.sound).apply();
     }
 
     static boolean exists(Context c, String key) { return prefs(c).contains(key + ".total"); }
@@ -79,7 +80,7 @@ final class Timers {
         cancelAlarm(c, key);
         TimerReceiver.silence(c, key);
         SharedPreferences.Editor e = prefs(c).edit();
-        for (String f : new String[]{"total", "state", "endWall", "endElapsed", "left", "boot", "colour", "sound", "alert"}) e.remove(key + "." + f);
+        for (String f : new String[]{"total", "state", "endWall", "endElapsed", "left", "boot", "colour", "blink", "vibrate", "sound"}) e.remove(key + "." + f);
         e.apply();
     }
 
@@ -159,13 +160,14 @@ final class Timers {
         changed(c, key);
     }
 
-    /** The app's own countdown, as the app describes it: when it ends by the clock, how long it is, and what the end should do. */
-    static void setApp(Context c, long endWall, long total, int alert) {
+    /** The app's own countdown, as the app describes it: when it ends by the clock, how long it is, and whether the end should sound and buzz. */
+    static void setApp(Context c, long endWall, long total, boolean sound, boolean vibrate) {
         long ms = endWall - System.currentTimeMillis();
         if (total <= 0 || total > MAX || ms <= 0 || ms > MAX) { reset(c, APP); return; }
         T t = load(c, APP);
         t.total = total;
-        t.alert = alert;
+        t.sound = sound;
+        t.vibrate = vibrate;
         save(c, t);
         run(c, t, ms);
     }
