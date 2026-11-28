@@ -43,3 +43,10 @@ jobs:
               exit 1
             fi
           done
+          # the widget's pictures are drawn at build time; drawing them must leave the tree as it was
+          sh widget/apply.sh
+          if [ -n "$(git status --porcelain)" ]; then
+            git status --porcelain
+            echo "::error::widget/apply.sh changed tracked files or wrote files that are not ignored. Run it, then commit the result or fix .gitignore."
+            exit 1
+          fi

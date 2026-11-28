@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Made by make-pictures.cjs: the minute in progress at place 45, 8% gone. -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="200dp" android:height="200dp" android:viewportWidth="1000" android:viewportHeight="1000">
-    <path android:pathData="M72.8,485.2L72.8,511.1A6.6,6.6 0 0 1 66.1,517.7L44,517.7A6.6,6.6 0 0 1 37.4,511.1L37.4,485.2z" android:fillColor="#FFFFFF" />
-    <path android:pathData="M72.8,488.9L72.8,511.1A6.6,6.6 0 0 1 66.1,517.7L44,517.7A6.6,6.6 0 0 1 37.4,511.1L37.4,488.9A6.6,6.6 0 0 1 44,482.3L66.1,482.3A6.6,6.6 0 0 1 72.8,488.9z" android:strokeColor="#FFFFFF" android:strokeWidth="3.3" android:strokeLineJoin="round" />
-</vector>

@@ -31,7 +31,7 @@ The Android project Bubblewrap generates from `twa-manifest.json` is committed h
 ```bash
 cd packaging/android-twa
 bubblewrap update --skipVersionUpgrade   # only after editing twa-manifest.json
-widget/apply.sh                          # always, after an update
+widget/apply.sh                          # always, after a fresh checkout or an update
 bubblewrap build
 ```
 
@@ -114,7 +114,7 @@ It follows the app's rules for a countdown: the boxes run clockwise from the top
 
 **Why there is no sand and no ring of seconds.** Up to version 1.0.4 there were two widgets. The Hourglass timer had the glass with its sand, and the Digital timer had a ring of seconds round the time: sixty pictures each, which the home screen showed one a second. A home screen steps through pictures by counting, one more each second from whenever it began. It does not look at the clock. So the pictures fell behind whenever the home screen stopped counting (another app in front, the screen off), their seconds began at a moment of their own, and on a phone they drifted visibly from the digits beside them. Version 1.0.4 put them back in step every ten seconds and rebuilt the widget each minute so that the counting began on a second; it was still noticeably off. Nothing a widget can show goes by the clock every second except text, so the seconds are now only the digits, and the Hourglass timer widget, which was nothing without its sand, is gone. A widget of that kind already on a home screen disappears when the app updates, and what was kept for it is cleared (`Timers.reconcile`).
 
-The minute box's six steps exist once for each of the ring's sixty places (360 small pictures). Time Alive's widgets use one set and turn it to the right place; here that went wrong when two widgets were on screen at different minutes, because a turned picture's angle is shared between every widget showing it. The pictures and the layout are written by `widget/make-pictures.cjs`.
+The minute box's six steps exist once for each of the ring's sixty places (360 small pictures). Time Alive's widgets use one set and turn it to the right place; here that went wrong when two widgets were on screen at different minutes, because a turned picture's angle is shared between every widget showing it. The pictures and the layout are written by `widget/make-pictures.cjs` at build time, and are not committed.
 
 ## The alarm
 
@@ -138,7 +138,7 @@ The page knows it is inside the package because the package opened it (the first
 
 ## Files
 
-`bubblewrap update` deletes and regenerates `app/`, so the native code lives in `widget/`, laid out like `app/src`, and `widget/apply.sh` copies it in. Both copies are committed. The release workflow, and the checks that run on every branch, refuse a project in which they differ. The manifest entries are in `widget/src/release/AndroidManifest.xml`, which Gradle merges into Bubblewrap's manifest for the release build.
+`bubblewrap update` deletes and regenerates `app/`, so the native code lives in `widget/`, laid out like `app/src`, and `widget/apply.sh` copies it in. Both copies are committed, except the minute-box pictures and the widget's layout: `apply.sh` draws those with `make-pictures.cjs` before copying, and `.gitignore` leaves them out in both places. The release workflow, and the checks that run on every branch, refuse a project in which they differ. The manifest entries are in `widget/src/release/AndroidManifest.xml`, which Gradle merges into Bubblewrap's manifest for the release build.
 
 | Path under `widget/` | Purpose |
 |---|---|
@@ -150,7 +150,7 @@ The page knows it is inside the package because the package opened it (the first
 | `src/main/java/.../timer/TimeBox.java` | A box of that screen's time: on to the next at its second digit, back at backspace when empty |
 | `src/main/java/.../timer/HandoffActivity.java` | Answers the page's links and sets or clears the app's alarm |
 | `make-pictures.cjs` | Writes the minute-box pictures and the widget's layout |
-| `apply.sh` | Copies all of it into `app/`, clearing the last copy first |
+| `apply.sh` | Runs `make-pictures.cjs`, then copies all of it into `app/`, clearing the last copy first |
 
 The typeface for the digits is the app's default, Roboto, cut down to plain Latin at medium weight (`res/font/widget_digits.ttf`).
 

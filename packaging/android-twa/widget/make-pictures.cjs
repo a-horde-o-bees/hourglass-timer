@@ -1,5 +1,7 @@
 // Writes the pictures the timer widget steps through, and the widget's layout.
 //   node packaging/android-twa/widget/make-pictures.cjs
+// They are drawn at build time and are not committed: apply.sh runs this before it copies the widget
+// into app/, and .gitignore leaves out what it writes in both places.
 // A widget is a still picture, and the one part of it that moves between redraws is the box of the
 // minute in progress, which drains. It is shipped as six pictures, one for every ten seconds, for each
 // of the sixty places the box can have on the ring; TimerWidget shows the one the clock calls for.

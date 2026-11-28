@@ -10,3 +10,6 @@ packaging/android-twa/*.idsig
 node_modules/
 .wrangler/
 .dev.vars
+# Drawn at build time by widget/make-pictures.cjs (widget/apply.sh runs it and copies them into app/)
+packaging/android-twa/*/src/main/res/drawable/tw_minute_*.xml
+packaging/android-twa/*/src/main/res/layout/widget_timer_digits.xml

@@ -115,6 +115,18 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      # The widget's pictures are not committed: draw them and copy the widget into app/. A tracked file
+      # changed, or a new file not ignored, means the script and the committed project disagree.
+      - name: Draw the widget's pictures
+        if: steps.play.outputs.needed == 'true'
+        run: |
+          sh widget/apply.sh
+          if [ -n "$(git status --porcelain)" ]; then
+            git status --porcelain
+            echo "::error::widget/apply.sh changed tracked files or wrote files that are not ignored. Run it, then commit the result or fix .gitignore."
+            exit 1
+          fi
+
       - name: Build the bundle
         if: steps.play.outputs.needed == 'true'
         run: ./gradlew bundleRelease --no-daemon
