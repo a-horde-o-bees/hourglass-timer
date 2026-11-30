@@ -246,6 +246,26 @@ No other permission needs a declaration: there is no full-screen intent and no f
 | As seen in Play Console | |
 | Done (date) | |
 
+## As seen for Time Alive, 30 November 2026
+
+The owner read out Time Alive's actioned declarations (Monitor and improve → Policy and programs → App content → Actioned). The console's own names and summaries:
+
+| Declaration | Summary shown |
+|---|---|
+| App-level trader status and Terms of Service | Trader status does not apply to this app |
+| Health apps | The app does not have any health features |
+| Government apps | Not a government app |
+| Advertising ID | The app doesn't use advertising ID |
+| Financial features | My app doesn't provide any financial features |
+| Data safety | App doesn't collect or share data; data isn't encrypted (the summary Play shows when nothing is collected) |
+| Target audience and content | 13-15, 16-17, 18 and over |
+| Content ratings | All ages (ClassInd), Everyone (ESRB), PEGI 3, USK all ages, 3+ elsewhere |
+| Ads | The app doesn't contain ads |
+| Sign in details | All functionality is available without special access |
+| Privacy policy | The app's own /privacy page |
+
+What this changes above: "App access" is called **Sign in details**; there is a declaration this file did not list, **App-level trader status and Terms of Service**, answered for this app the same way; News apps and COVID-19 were not in Time Alive's list, so they may not be asked. The menu path on a phone is Monitor and improve → Policy and programs → App content. Time Alive has no exact alarm declaration because its package does not ask for that permission.
+
 ## Open decisions for the owner
 
 - **Exact alarm text.** The earlier text ended "Exact alarms are used for nothing else", which was untrue: the widget's ten-second redraw uses `setExact`. *Recommended:* paste the corrected text above. *Alternative:* change the redraw to an inexact alarm (`setWindow`) or a handler, which is a change to the package and needs a new version, after which the last two sentences of the text can go back to one.
