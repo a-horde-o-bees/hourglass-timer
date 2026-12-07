@@ -22,9 +22,11 @@ The full description says timers can be set to blink, vibrate or use the device'
 |---|---|---|
 | App icon | 512 × 512 PNG | `public/icons/icon-512.png`, drawn by `make-icon.cjs` |
 | Feature graphic | 1024 × 500 PNG or JPEG | `feature-graphic.png` |
-| Phone screenshots | 2 to 8, 9:16, at least 1080 px on the short side | The five in `screenshots/` (1080 × 1920): a 25-minute countdown ready, the same running, and a timer of an hour and a half with its hours ring, in light appearance; then counting up and the saved times being edited, in dark. All in the default colour |
+| Phone screenshots | 2 to 8, 9:16, at least 1080 px on the short side | The six in `screenshots/` (1080 × 1920), in this order: 1 a 25-minute countdown with a square of sand in mid-fall, red, light; 2 three timer widgets on a home screen (red, blue with its hours ring, and orange run out and blinking), light; 3 a timer of an hour and a half with its hours ring, blue, dark; 4 a countdown that has run out, blinking with every ring and the sand lit, orange, dark; 5 counting up past an hour, green, light; 6 the settings open: the eight colours, the alarm's three switches and the typefaces, cyan, light |
 
-The screenshots show the app. None shows a home-screen widget, because a widget can only be photographed on a phone; add one or two from a phone once the package is installed.
+Each screenshot uses a different now colour, so the listing shows that there is a choice; the first keeps the default red. `make-assets.cjs` takes 1 and 3 to 6 from the app with the clock stood still at set moments, so they come out the same on every run.
+
+Screenshot 2 is not a photograph. The three widgets in it were drawn by the widget's own code: its layout, renderer, pictures, typeface and colours, rendered by Robolectric (a simulated Android, with its native graphics) at 170 dp, two cells by two, at xxhdpi, which is 510 px. Those three renders are kept in `widget-renders/`. Everything round them is made up and kept plain on purpose: the wallpaper tone, the status bar and the placeholder icons, which have no names and stand for no real app. They are laid out in `home-screen.html`, which `make-assets.cjs` shoots at the same scale, so the widgets are not resized. The test that drew the renders is not in the repository; if the widget's look changes, they have to be rendered again the same way (or the image dropped), or the screenshot will show an old widget. A photograph of the widgets on a phone could replace it.
 
 ## Store settings
 

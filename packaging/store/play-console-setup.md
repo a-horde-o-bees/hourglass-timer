@@ -240,7 +240,7 @@ No other permission needs a declaration: there is no full-screen intent and no f
 | | |
 |---|---|
 | Where | Grow users → Store presence → Main store listing |
-| Answer | Nothing to type if the listing workflow has run: title 16 of 30 characters, short description 28 of 80, full description 276 of 4,000, icon, feature graphic and five 1080 × 1920 screenshots. Check they are there; if not, the repository secret `PLAY_SERVICE_ACCOUNT_JSON` is not set or the workflow has not been run |
+| Answer | Nothing to type if the listing workflow has run: title 16 of 30 characters, short description 28 of 80, full description 276 of 4,000, icon, feature graphic and six 1080 × 1920 screenshots. Check they are there; if not, the repository secret `PLAY_SERVICE_ACCOUNT_JSON` is not set or the workflow has not been run |
 | Reason | The workflow replaces Play's copy with the repository's |
 | Confidence | Observed in the repository; Play's copy not seen |
 | As seen in Play Console | |
@@ -272,7 +272,7 @@ What this changes above: "App access" is called **Sign in details**; there is a 
 - **Full description.** Rewritten by the owner on 7 December 2026 (`text/full-description.txt`). It opens by calling the app a countdown and count-up hourglass timer and says timers can blink, vibrate or use the device's alarm sound, which covers the exact alarm policy's request that the core function be clearly described. It reaches Play when the change is merged to main.
 - **Content rating, online content.** *Recommended:* No. The package loads only the app's own interface from its own site; nothing further is downloaded or promoted, and there is nothing from users or other companies. *Cautious alternative:* Yes, then No to each follow-up about rated content, which should give the same rating.
 - **Data safety.** *Recommended:* No to collecting or sharing. *If a reviewer pushes back*, about the IP address Cloudflare receives when files are downloaded or about backup: declare the least that is true, which is the IP address processed only to deliver the files (ephemeral, not linked to anyone, not shared), and keep "No" for everything else.
-- **Widget screenshot.** Optional: take one or two from a phone with the widget running and add them to `screenshots/`.
+- **Widget screenshot.** Screenshot 2 shows the widgets drawn by their own code on a made-up home screen (see `listing.md`). Optional: replace it with a photograph from a phone with the widget running.
 
 ## After the setup tasks
 

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Hourglass Timer widgets on a home screen (360 × 640 dp)</title>
+<!-- The background of screenshot 2. The three widgets are pictures the widget's own code drew
+     (widget-renders/, see listing.md); everything round them is made up and deliberately plain: a
+     wallpaper tone, a status bar and placeholder icons with no names, brands or real apps.
+     make-assets.cjs shoots it at 360 × 640 at three times the scale: 1080 × 1920, the same pixels as
+     the widgets were drawn at (170 dp at xxhdpi = 510 px), so they are not scaled. -->
+<style>
+@font-face{font-family:"Roboto";font-weight:100 900;src:url(../../public/fonts/roboto.woff2) format("woff2")}
+html,body{margin:0;width:360px;height:640px;overflow:hidden;font-family:"Roboto",sans-serif}
+body{position:relative;background:linear-gradient(160deg,#c9d3dc 0%,#aebcc8 55%,#9fb0bf 100%);color:#1f2933}
+.status{position:absolute;top:0;left:0;right:0;height:24px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:12.5px;font-weight:500}
+.sys{display:flex;gap:6px;align-items:center}
+.w{position:absolute;width:170px;height:170px}
+.icon{position:absolute;width:52px;height:52px;border-radius:16px;background:#e8ecef;display:grid;place-items:center}
+.icon i{display:block;width:22px;height:22px;border-radius:6px;background:rgba(31,41,51,.28)}
+.icon.c i{border-radius:50%}
+.icon.b{background:#d7dee4}
+.dock{position:absolute;left:12px;right:12px;bottom:28px;height:76px;border-radius:28px;background:rgba(255,255,255,.35)}
+.nav{position:absolute;bottom:9px;left:50%;width:108px;height:4px;margin-left:-54px;border-radius:2px;background:#1f2933;opacity:.55}
+</style></head>
+<body>
+<div class="status"><span>10:15</span><span class="sys">
+  <svg width="14" height="12" viewBox="0 0 14 12"><path d="M1 11h2V8H1zM5 11h2V6H5zM9 11h2V3H9z" fill="currentColor"/></svg>
+  <svg width="20" height="11" viewBox="0 0 20 11"><rect x=".5" y=".5" width="16" height="10" rx="2.5" fill="none" stroke="currentColor"/><rect x="2" y="2" width="10" height="7" rx="1.2" fill="currentColor"/><rect x="17.5" y="3.5" width="1.6" height="4" rx=".8" fill="currentColor"/></svg>
+</span></div>
+<!-- 2 × 2 cells each: a 25-minute countdown in red, one of an hour and a half in blue, and a 5-minute one run out, blinking, in orange -->
+<img class="w" style="left:7px;top:44px" src="widget-renders/running-25min-red.png" alt="">
+<img class="w" style="left:183px;top:44px" src="widget-renders/running-90min-blue.png" alt="">
+<img class="w" style="left:7px;top:228px" src="widget-renders/done-5min-orange.png" alt="">
+<div class="icon" style="left:199.5px;top:244px"><i></i></div>
+<div class="icon c" style="left:284.5px;top:244px"><i></i></div>
+<div class="icon c b" style="left:199.5px;top:329px"><i></i></div>
+<div class="icon b" style="left:284.5px;top:329px"><i></i></div>
+<div class="icon c b" style="left:23.5px;top:430px"><i></i></div>
+<div class="icon b" style="left:110px;top:430px"><i></i></div>
+<div class="icon c b" style="left:196.5px;top:430px"><i></i></div>
+<div class="icon b" style="left:283px;top:430px"><i></i></div>
+<div class="dock"></div>
+<div class="icon c" style="left:28px;top:548px"><i></i></div>
+<div class="icon" style="left:112px;top:548px"><i></i></div>
+<div class="icon" style="left:196px;top:548px"><i></i></div>
+<div class="icon c" style="left:280px;top:548px"><i></i></div>
+<div class="nav"></div>
+</body></html>
