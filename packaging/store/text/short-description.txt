@@ -1,1 +1,1 @@
-An animated hourglass timer.
+An hourglass countdown and count-up timer.

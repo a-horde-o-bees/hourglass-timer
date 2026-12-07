@@ -14,7 +14,7 @@ The words live in `text/`, one file per field, so there is one copy and the work
 | Short description | 80 | `text/short-description.txt` |
 | Full description | 4,000 | `text/full-description.txt` |
 
-The full description says timers can be set to blink, vibrate or use the device's alarm sound. That is what the Android package is built to do, and it has not yet been heard on a phone; check it there before the listing is published.
+The full description says that when time is up a timer can blink, vibrate, sound an alarm, or any mix of the three. That is what the Android package is built to do, and it has not yet been heard on a phone; check it there before the listing is published.
 
 ## Images
 

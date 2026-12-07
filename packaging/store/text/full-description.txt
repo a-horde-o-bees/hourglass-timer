@@ -1,5 +1,5 @@
 An animated countdown/count-up hourglass timer with falling blocks showing seconds and high-visibility rings showing minutes and hours.
 
-Timers can be configured to blink, vibrate, or use your device's alarm sound.
+When time is up, a timer can blink, vibrate, sound an alarm, or any mix of the three.
 
 Make your own presets or add widgets for quick access.

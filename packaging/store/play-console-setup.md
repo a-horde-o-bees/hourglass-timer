@@ -240,7 +240,7 @@ No other permission needs a declaration: there is no full-screen intent and no f
 | | |
 |---|---|
 | Where | Grow users → Store presence → Main store listing |
-| Answer | Nothing to type if the listing workflow has run: title 16 of 30 characters, short description 28 of 80, full description 276 of 4,000, icon, feature graphic and six 1080 × 1920 screenshots. Check they are there; if not, the repository secret `PLAY_SERVICE_ACCOUNT_JSON` is not set or the workflow has not been run |
+| Answer | Nothing to type if the listing workflow has run: title 16 of 30 characters, short description 42 of 80, full description 278 of 4,000, icon, feature graphic and six 1080 × 1920 screenshots. Check they are there; if not, the repository secret `PLAY_SERVICE_ACCOUNT_JSON` is not set or the workflow has not been run |
 | Reason | The workflow replaces Play's copy with the repository's |
 | Confidence | Observed in the repository; Play's copy not seen |
 | As seen in Play Console | |
