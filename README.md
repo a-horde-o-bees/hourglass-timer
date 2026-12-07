@@ -2,7 +2,7 @@
 
 A timer you can watch run out. The seconds fall as sand through an hourglass, and the minutes and hours are boxes round it, emptied as they pass. It is a sibling of [Time Alive](https://github.com/a-horde-o-bees/time-alive) and draws its picture by the same rules.
 
-**Live:** https://hourglass-timer.a-horde-o-bees.workers.dev
+**Live:** https://hourglass-timer.ahordeobees.com
 
 It is a web app, and an Android package round it for Google Play that adds what a web page cannot do: a home-screen widget, and an alarm that rings when the time is up with the phone locked. The Android package has been built and checked in a simulated Android; it has not yet run on a phone.
 
@@ -127,6 +127,8 @@ What is in the store listing, and what Play Console has to be told by hand, is i
 ## Hosting
 
 It runs on [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/), the same setup as Time Alive. Static files are free and unlimited on the free plan; the Worker script only runs for the asset-links file. The Worker is connected to this repo, so a push to `main` updates the live site.
+
+**The address** is `hourglass-timer.ahordeobees.com`, a Custom Domain named under `routes` in `wrangler.toml`; Cloudflare makes its DNS record and certificate when the Worker is deployed. The Worker also still answers at its first address, `hourglass-timer.a-horde-o-bees.workers.dev` (`workers_dev = true`), because packages built before the move open that one. See the top of [`packaging/android-twa/README.md`](packaging/android-twa/README.md).
 
 **Run locally:** `npm install`, then `npm run dev` (http://localhost:8787).
 

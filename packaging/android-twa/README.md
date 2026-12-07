@@ -2,7 +2,7 @@
 
 The same approach as [Time Alive](https://github.com/a-horde-o-bees/time-alive/tree/main/packaging/android-twa), which this folder was copied from: a [Trusted Web Activity](https://developer.chrome.com/docs/android/trusted-web-activity) is Chrome showing the live site full-screen under a Play Store listing. Changes deployed to the Worker reach the app on its next launch, with no store review. On top of that the package carries native code for two home-screen widgets and for the alarm at the end of a countdown.
 
-The app is served from `https://hourglass-timer.a-horde-o-bees.workers.dev`. That address is permanent once the Play app ships: the Play app is bound to it, and the times and settings a user saves live in browser storage tied to it.
+The app is served from `https://hourglass-timer.ahordeobees.com`, on the developer's own domain. It moved there from its first address, `https://hourglass-timer.a-horde-o-bees.workers.dev`, in December 2026, before any public release. Packages up to 1.0.5 open the old address, which still answers from the same Worker with the same files and asset-links file; later packages open the new one. The times and settings a user saves live in browser storage, which belongs to one address: anything saved at the old address does not appear at the new one, and has to be set again there.
 
 **Where this stands.** The project builds (`./gradlew bundleRelease`), and the widgets, the settings screen, the alarm and the hand-off from the page have been checked in a simulated Android (Robolectric) and a desktop browser. Nothing here had run on a phone when this was written.
 

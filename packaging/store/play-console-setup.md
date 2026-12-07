@@ -13,7 +13,7 @@ This file is meant to be followed in a session in the Claude desktop app, with a
 - The owner signs in to Play Console themselves in the browser. Never ask for, type or store credentials.
 - First open the Time Alive app in Play Console (Policy → App content, and its Dashboard) and record each declaration's question wording, options and saved answer in the "As seen in Play Console" field below. That is the source of truth for wording.
 - For each of this app's tasks: show the owner the question, the proposed answer and the reason, and save only after they say yes. Where the console asks something not covered here, stop and ask.
-- The owner types the public contact email and the content rating (IARC) email themselves.
+- The owner types the public contact email (support@ahordeobees.com) and the content rating (IARC) email themselves.
 - Never press Send for review, Promote, Start rollout or anything else that publishes without the owner saying so at that moment. Automation ends at internal testing; closed testing and beyond are the owner's steps, done with them watching.
 - After each task, tick it off here with the date and note any wording that differed; fix `listing.md` where it differs too. Commit those notes on the working branch. Push to main only when the owner says merge.
 
@@ -56,7 +56,7 @@ Tasks are in the order the Dashboard is remembered to show them (M): privacy pol
 |---|---|
 | Where | Policy → App content → Privacy policy |
 | Question | Privacy policy URL |
-| Answer | `https://hourglass-timer.a-horde-o-bees.workers.dev/privacy` |
+| Answer | `https://hourglass-timer.ahordeobees.com/privacy` |
 | Reason | The page is `public/privacy.html`. Open it on the phone first to see it loads |
 | Confidence | Gx / M |
 | As seen in Play Console | |
@@ -228,8 +228,8 @@ No other permission needs a declaration: there is no full-screen intent and no f
 | App or game | App |
 | Category | Tools |
 | Tags | Optional, up to five from Play's list |
-| Email | Required and shown publicly. The owner types the address they have chosen |
-| Phone, website | Optional. The website can be the app's address or its GitHub page |
+| Email | Required and shown publicly: support@ahordeobees.com. The owner types it |
+| Phone, website | Optional. The website can be the app's address, `https://hourglass-timer.ahordeobees.com`, or its GitHub page |
 | Reason | It is a utility |
 | Confidence | M, 2H |
 | As seen in Play Console | |

@@ -33,12 +33,12 @@ Screenshot 2 is not a photograph. The three widgets in it were drawn by the widg
 | Field | Value |
 |---|---|
 | Category | Tools |
-| Privacy policy | https://hourglass-timer.a-horde-o-bees.workers.dev/privacy |
+| Privacy policy | https://hourglass-timer.ahordeobees.com/privacy |
 | Ads | No |
 | In-app purchases | No |
 | Target audience | 13–15, 16–17 and 18+. The app is safe for children but not designed for them, and ticking any group under 13 would put it under Play's Families Policy |
 | Tags | Not chosen. They are picked in Play Console from Play's fixed list (Grow users → Store presence → Store settings); the workflow cannot set them |
-| Contact email | Set in Play Console. Play shows it publicly on the listing. |
+| Contact email | support@ahordeobees.com, set in Play Console. Play shows it publicly on the listing. |
 
 The answers to the other tasks and declarations Play Console asks for (app access, content rating, government, financial features, health, advertising ID, news and the rest) are in `play-console-setup.md`.
 
