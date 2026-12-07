@@ -1,4 +1,4 @@
-An animated countdown/count-up hourglass timer with falling blocks showing seconds and high-visibility rings showing minutes and hours.
+An hourglass countdown and count-up timer with animated falling sand blocks for seconds and shrinking high-visibility rings for minutes and hours.
 
 When time is up, a timer can blink, vibrate, sound an alarm, or any mix of the three.
 
