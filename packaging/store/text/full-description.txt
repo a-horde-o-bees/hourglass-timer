@@ -1,7 +1,5 @@
-A timer you can watch run out.
+An animated countdown/count-up hourglass timer with falling blocks showing seconds and high-visibility rings showing minutes or hours.
 
-Seconds fall as sand through an hourglass, while the minutes and hours ahead drain away around it. Set a time, keep the ones you use, or count up from zero.
+Timers can be configured to blink, vibrate, or use your device's alarm sound.
 
-Put a timer on your home screen and start it with a tap.
-
-Hourglass Timer is a countdown timer with an alarm. When the time is up it blinks, vibrates or rings, whichever of the three you have switched on.
+Make your own presets or add widgets for quick accessibility.

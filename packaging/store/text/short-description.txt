@@ -1,1 +1,1 @@
-A timer you can watch run out.
+An animated hourglass timer.
