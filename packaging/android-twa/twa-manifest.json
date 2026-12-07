@@ -1,6 +1,6 @@
 {
   "packageId": "io.github.ahordeobees.hourglasstimer",
-  "host": "hourglass-timer.a-horde-o-bees.workers.dev",
+  "host": "hourglass-timer.ahordeobees.com",
   "name": "Hourglass Timer",
   "launcherName": "Hourglass Timer",
   "display": "standalone",
@@ -14,18 +14,18 @@
   "backgroundColor": "#171717",
   "enableNotifications": false,
   "startUrl": "/",
-  "iconUrl": "https://hourglass-timer.a-horde-o-bees.workers.dev/icons/icon-512.png",
-  "maskableIconUrl": "https://hourglass-timer.a-horde-o-bees.workers.dev/icons/icon-maskable-512.png",
+  "iconUrl": "https://hourglass-timer.ahordeobees.com/icons/icon-512.png",
+  "maskableIconUrl": "https://hourglass-timer.ahordeobees.com/icons/icon-maskable-512.png",
   "splashScreenFadeOutDuration": 300,
   "signingKey": {
     "path": "./android.keystore",
     "alias": "android"
   },
-  "appVersion": "1.0.5",
-  "appVersionCode": 6,
+  "appVersion": "1.0.6",
+  "appVersionCode": 7,
   "shortcuts": [],
   "generatorApp": "bubblewrap-cli",
-  "webManifestUrl": "https://hourglass-timer.a-horde-o-bees.workers.dev/manifest.webmanifest",
+  "webManifestUrl": "https://hourglass-timer.ahordeobees.com/manifest.webmanifest",
   "fallbackType": "customtabs",
   "features": {},
   "alphaDependencies": {
@@ -34,6 +34,6 @@
   "enableSiteSettingsShortcut": true,
   "isChromeOSOnly": false,
   "isMetaQuest": false,
-  "fullScopeUrl": "https://hourglass-timer.a-horde-o-bees.workers.dev/",
+  "fullScopeUrl": "https://hourglass-timer.ahordeobees.com/",
   "minSdkVersion": 24
 }

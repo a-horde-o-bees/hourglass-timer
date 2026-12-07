@@ -41,7 +41,7 @@ Tools: Node, JDK 17, the Android SDK and [Bubblewrap](https://github.com/GoogleC
 
 For every later upload, raise `appVersionCode` by one in `twa-manifest.json` (Play rejects a repeated code), set `appVersion` to the version people see, put the same version in the About section of `public/index.html`, and run `bubblewrap update` and `widget/apply.sh` before building.
 
-`bubblewrap update` reads the icons and the web manifest from the addresses in `twa-manifest.json`. Version 1.0.0 was generated in a cloud session that could not reach the live site, so those addresses were pointed at a local copy (`npx wrangler dev`) for the run and put back afterwards, with `manifest-checksum.txt` (the SHA-1 of `twa-manifest.json`) written by hand. What else a cloud session needs is in Time Alive's copy of this README, under "Building in a Claude cloud session".
+`bubblewrap update` reads the icons and the web manifest from the addresses in `twa-manifest.json`. Version 1.0.0 was generated in a cloud session that could not reach the live site, so those addresses were pointed at a local copy (`npx wrangler dev`) for the run and put back afterwards, with `manifest-checksum.txt` (the SHA-1 of `twa-manifest.json`) written by hand. Version 1.0.6 was generated the same way, because its new address did not answer yet; the `webManifestUrl` line in `app/build.gradle` was then set back by hand too, and the licence comment the newer Bubblewrap adds to `app/src/main/res/xml/shortcuts.xml` was left out. What else a cloud session needs is in Time Alive's copy of this README, under "Building in a Claude cloud session".
 
 ## Publishing from GitHub
 
