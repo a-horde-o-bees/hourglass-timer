@@ -91,7 +91,8 @@ A single static page with no build step and no dependencies at runtime.
 | `packaging/android-twa/` | Google Play packaging, the home-screen widgets and the alarm |
 | `.github/workflows/android-release.yml` | Builds, signs and uploads the Android package to Play's internal testing track when it changes |
 | `.github/workflows/play-listing.yml` | Sends the store listing's text and images to Google Play when they change |
-| `.github/workflows/checks.yml` | Fails if the version in the app's About section is not the Android package's, or the Android project is out of step with its sources |
+| `.github/workflows/checks.yml` | Runs the tests, and fails if the version in the app's About section is not the Android package's or the Android project is out of step with its sources; on every push and pull request |
+| `test/` | Browser tests: the app in headless Chrome, run with `npm test` |
 | `packaging/store/` | The store listing: its text, screenshots and feature graphic, and the script that makes the images |
 
 The drawing code for the sand, the glass, the rings and the three shapes is Time Alive's (`public/index.html` there), copied in. If the hourglass changes there, it should change here.
@@ -115,6 +116,8 @@ Work happens on a branch. Nothing reaches anyone until it is pushed to `main`, a
 1. **Internal testing.** Automatic, no review, on testers' phones within minutes.
 2. **Closed testing.** Promoted by hand (Internal testing → Promote release). Google reviews each release. On a personal developer account opened after November 2023 this is also the gate to production: 12 testers must have been opted in continuously for 14 days before production access can be applied for. New releases do not restart that count; a tester leaving does.
 3. **Production.** Open once Google has granted production access, which is applied for once for each app. Promoted by hand, and reviewed like any app update.
+
+**`npm test`** opens the app in headless Chrome with its clock standing still until the test moves it on, and checks setting a time with a saved time, the + and − buttons and the number pad; a countdown that pauses, resumes, runs out and resets; a countdown carrying on across a reload; and counting up. It needs `npm install` first and a Chrome on the machine (Playwright's own, or Google Chrome); it downloads none. The **Tests** check runs it on every push and pull request.
 
 **Before a merge**, the app is tested in a browser and the widgets and the alarm in a simulated Android (Robolectric), which builds them from their real layouts and lets a test see which alarms are set and which notifications are shown. Neither is a phone, so what was checked that way is said, and the phone is the last check.
 
