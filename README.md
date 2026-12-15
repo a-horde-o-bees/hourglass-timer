@@ -128,7 +128,7 @@ What is in the store listing, and what Play Console has to be told by hand, is i
 
 It runs on [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/), the same setup as Time Alive. Static files are free and unlimited on the free plan; the Worker script only runs for the asset-links file. The Worker is connected to this repo, so a push to `main` updates the live site.
 
-**The address** is `hourglasstimer.ahordeobees.com`, a Custom Domain named under `routes` in `wrangler.toml`; Cloudflare makes its DNS record and certificate when the Worker is deployed. The Worker also still answers at its first address, `hourglass-timer.a-horde-o-bees.workers.dev` (`workers_dev = true`), because the oldest packages open that one. Its second address, `hourglass-timer.ahordeobees.com`, was dropped when app addresses on ahordeobees.com lost their dashes. See the top of [`packaging/android-twa/README.md`](packaging/android-twa/README.md).
+**The address** is `hourglasstimer.ahordeobees.com`, a Custom Domain named under `routes` in `wrangler.toml`; Cloudflare makes its DNS record and certificate when the Worker is deployed. It is the only address: the earlier ones, `hourglass-timer.a-horde-o-bees.workers.dev` and `hourglass-timer.ahordeobees.com`, were dropped when app addresses on ahordeobees.com lost their dashes (`workers_dev = false`; branch previews keep their own workers.dev addresses through `preview_urls = true`). See the top of [`packaging/android-twa/README.md`](packaging/android-twa/README.md).
 
 **Run locally:** `npm install`, then `npm run dev` (http://localhost:8787).
 
