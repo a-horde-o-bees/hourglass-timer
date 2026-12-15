@@ -33,7 +33,7 @@ Screenshot 2 is not a photograph. The three widgets in it were drawn by the widg
 | Field | Value |
 |---|---|
 | Category | Tools |
-| Privacy policy | https://hourglass-timer.ahordeobees.com/privacy |
+| Privacy policy | https://hourglasstimer.ahordeobees.com/privacy |
 | Ads | No |
 | In-app purchases | No |
 | Target audience | 13–15, 16–17 and 18+. The app is safe for children but not designed for them, and ticking any group under 13 would put it under Play's Families Policy |

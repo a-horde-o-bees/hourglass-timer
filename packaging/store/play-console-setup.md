@@ -56,7 +56,7 @@ Tasks are in the order the Dashboard is remembered to show them (M): privacy pol
 |---|---|
 | Where | Policy → App content → Privacy policy |
 | Question | Privacy policy URL |
-| Answer | `https://hourglass-timer.ahordeobees.com/privacy` |
+| Answer | `https://hourglasstimer.ahordeobees.com/privacy` |
 | Reason | The page is `public/privacy.html`. Open it on the phone first to see it loads |
 | Confidence | Gx / M |
 | As seen in Play Console | |
@@ -229,7 +229,7 @@ No other permission needs a declaration: there is no full-screen intent and no f
 | Category | Tools |
 | Tags | Optional, up to five from Play's list |
 | Email | Required and shown publicly: support@ahordeobees.com. The owner types it |
-| Phone, website | Optional. The website can be the app's address, `https://hourglass-timer.ahordeobees.com`, or its GitHub page |
+| Phone, website | Optional. The website can be the app's address, `https://hourglasstimer.ahordeobees.com`, or its GitHub page |
 | Reason | It is a utility |
 | Confidence | M, 2H |
 | As seen in Play Console | |
