@@ -28,7 +28,13 @@ Settings are in the ⋯ menu, in this order: timer (Countdown or Count-up), appe
 
 **The icon is the hourglass.** It is the glass with its sand, five squares across instead of nine, drawn by the same rules as the glass in the app, with the square about to fall in the now colour. It was Time Alive's icon first; that app took a grid of crossed-off boxes when this one was made, since an hourglass says timer.
 
-**The proportions are Time Alive's.** The hours ring has twenty-four places and the minutes ring sixty, with the same sizes, spacing and frame labels as Time Alive's hourglass display, so the two apps read as one family and evoke a clock.
+**The proportions are Time Alive's.** The hours ring has twenty-four places and the minutes ring sixty, with the same sizes and spacing as Time Alive's hourglass display, so the two apps read as one family and evoke a clock.
+
+**One frame, the circle, with no labels.** The rings and the glass sit inside a single circle. The digits above already name the units, so the picture carries no words; Time Alive's label for its circle, Today, means nothing on a timer.
+
+**Lines are thin and one weight per kind.** Boxes are outlined at 1.25 px and the circle at 1 px. The glass is 1 px too but dark, as the centre of the picture. The lines are not snapped to whole pixels, so the picture moves smoothly as it turns.
+
+**The gap sets the size of the boxes.** On every screen the minutes' squares sit exactly 2 px apart at their nearest corners, and the squares are as large as that leaves. The hours' larger boxes keep their share of each place, never closer than 2 px. The sand is a dense pile, 1 px apart, and the glass is drawn round it.
 
 **The hours ring is only there when there are hours.** For a timer under an hour the minutes take the outer ring and the glass grows into the room that leaves, so the part that matters is larger.
 
@@ -49,6 +55,8 @@ Settings are in the ⋯ menu, in this order: timer (Countdown or Count-up), appe
 **The text under the time has no unit words.** While a countdown runs it reads "remaining of 00:25:00", in the format the time was entered in.
 
 **Reset keeps its place.** It is always to the right of Start and is disabled when there is nothing to reset. A button that appeared only once a count had begun would arrive under a thumb that had just pressed Start.
+
+**The menu and the saved times share one height.** Every control in the menu and every saved-time bubble is 38 px tall, and the colours are one row of swatches in a group, so the menu is 376 px wide. The + and − buttons are smaller and Start and Reset larger on purpose: + and − sit on the digits, and Start is the one control used every time.
 
 **Saved times stay in order of length.** They cannot be dragged about, so there is no long press. Adding one is its own action: it opens the number pad and neither reads nor changes the timer on screen.
 
@@ -95,7 +103,7 @@ A single static page with no build step and no dependencies at runtime.
 | `test/` | Browser tests: the app in headless Chrome, run with `npm test` |
 | `packaging/store/` | The store listing: its text, screenshots and feature graphic, and the script that makes the images |
 
-The drawing code for the sand, the glass, the rings and the three shapes is Time Alive's (`public/index.html` there), copied in. If the hourglass changes there, it should change here.
+The drawing code for the sand, the glass, the rings and the three shapes, with its line weights and gaps, is Time Alive's (`public/index.html` there), copied in. If the hourglass changes there, it should change here.
 
 ## How a change reaches people
 

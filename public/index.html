@@ -25,6 +25,8 @@
 :root{
   --bg:#EFEFEF; --surface:#F9F9F9; --ink:#2A2A2A; --muted:#6A6A6A; --line:#D1D1D1; --pulse:#FA001C;
   --maxw:600px;
+  /* Every control in a row is one height: an item (a choice, a swatch) sits 4px inside its group's border */
+  --ctl:38px; --item:30px;
   color-scheme:light;
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);
@@ -81,7 +83,7 @@ canvas{display:block;width:100%;height:100%}
 .more.r{right:var(--bleed);padding-right:6px;justify-content:flex-end;background:linear-gradient(270deg,var(--bg) 60%,transparent)}
 .presetsWrap.moreL .more.l,.presetsWrap.moreR .more.r{opacity:1}
 .presets.editing{flex-wrap:wrap;overflow-x:visible;row-gap:12px}
-.bub{-webkit-appearance:none;appearance:none;position:relative;flex:none;font:inherit;font-size:.9rem;font-variant-numeric:tabular-nums;padding:9px 13px;border:1px solid var(--line);border-radius:999px;
+.bub{-webkit-appearance:none;appearance:none;position:relative;flex:none;font:inherit;font-size:.9rem;font-variant-numeric:tabular-nums;height:var(--ctl);padding:0 13px;border:1px solid var(--line);border-radius:999px;
   background:var(--surface);color:var(--ink);cursor:pointer;white-space:nowrap}
 .bub[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:500}
 .bub:disabled{opacity:.45;cursor:default}
@@ -111,7 +113,7 @@ canvas{display:block;width:100%;height:100%}
 .keys button{-webkit-appearance:none;appearance:none;font:inherit;font-size:1.25rem;font-weight:500;padding:12px 0;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);cursor:pointer;touch-action:manipulation}
 
 .settings{position:fixed;z-index:20;top:calc(env(safe-area-inset-top,0px) + 58px);right:max(12px,calc((100vw - var(--maxw)) / 2 + 12px));
-  width:min(360px,calc(100vw - 24px));max-height:calc(100svh - 80px);overflow:auto;background:var(--surface);
+  width:min(376px,calc(100vw - 24px));max-height:calc(100svh - 80px);overflow:auto;background:var(--surface);
   border:1px solid var(--line);border-radius:16px;padding:4px 16px;box-shadow:0 14px 36px -14px rgba(20,22,50,.4)}
 .settings[hidden]{display:none}
 .settings:focus{outline:none}
@@ -124,13 +126,13 @@ canvas{display:block;width:100%;height:100%}
 .field small{display:block;color:var(--muted);font-weight:400;font-size:.82rem;margin-top:2px}
 .seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
 .stack{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
-.seg button{font:inherit;font-size:.86rem;border:0;background:none;color:var(--muted);padding:7px 11px;border-radius:7px;cursor:pointer}
+.seg button{font:inherit;font-size:.86rem;border:0;background:none;color:var(--muted);height:var(--item);padding:0 11px;border-radius:7px;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
-/* The now colour: eight to choose from, in spectrum order. The chosen one is ringed. */
-.colours{display:flex;gap:8px;width:100%}
-.colour{-webkit-appearance:none;appearance:none;position:relative;flex:1;height:36px;padding:0;border:0;border-radius:10px;cursor:pointer}
-.colour[aria-checked="true"]::after{content:"";position:absolute;inset:-5px;border:2px solid var(--ink);border-radius:14px}
-.textbtn{font:inherit;font-size:.86rem;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 13px;border-radius:10px;cursor:pointer}
+/* The now colour: eight square swatches in spectrum order, in a group like any other choice. The chosen one is ringed. */
+.colours{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.colour{-webkit-appearance:none;appearance:none;width:var(--item);height:var(--item);padding:0;border:0;border-radius:7px;cursor:pointer}
+.colour[aria-checked="true"]{box-shadow:inset 0 0 0 2px var(--ink),inset 0 0 0 4px var(--bg)}
+.textbtn{font:inherit;font-size:.86rem;border:1px solid var(--line);background:var(--bg);color:var(--ink);height:var(--ctl);padding:0 13px;border-radius:10px;cursor:pointer}
 .toggle{display:flex;align-items:center;gap:10px;font-size:.9rem;cursor:pointer}
 .switch{width:48px;height:28px;border-radius:14px;border:0;background:var(--line);position:relative;cursor:pointer;flex:none}
 .switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--surface);transition:transform .2s}
@@ -637,8 +639,29 @@ button:focus-visible{outline:2px solid var(--pulse);outline-offset:2px}
   // The picture is Time Alive's clock, counting a length of time instead of the day: hours and minutes
   // as rings of boxes, and the seconds of the minute in progress as sand. The proportions are Time
   // Alive's own (drawClock there), so the two apps look like one family.
-  const TAU = Math.PI * 2, K24 = TAU / 24 * 0.7, K60 = TAU / 60 * 0.76;  // ring cell size as a share of ring radius
+  const TAU = Math.PI * 2, K24 = TAU / 24 * 0.7;     // hour cell size as a share of ring radius
   const clamp01 = v => Math.max(0, Math.min(1, v));
+  // Two line weights, each the same at any size: a frame's outline, FRAME_LW, and the outline of every box that
+  // stands for a unit of time, BOX_LW. Nothing is set on the device's pixel grid, so lines move smoothly.
+  const FRAME_LW = 1, BOX_LW = 1.25;
+  // Blocks never come closer than MIN_GAP, measured between the nearest points of their outlines, corners
+  // included, and a block's size follows from the gap. The minutes ring keeps exactly MIN_GAP: each box takes
+  // all the gap leaves (ringFit). The hours, larger, keep their usual share of the cell for a roomier spacing,
+  // and MIN_GAP only where that would bring them closer (ringBox). The sand, a dense pile, is packed closer
+  // still, at CLOSE_GAP. Sizes here are of the box drawn, which drawShape is given as a cell of box / 0.8.
+  const MIN_GAP = 2, CLOSE_GAP = 1;
+  // The closest two neighbours on a ring of n come is at their inner corners, which lean together
+  function ringGap(R, n, b) {
+    const h = (b + BOX_LW) / 2, r = 0.1875 * b + BOX_LW / 2, a = R - h + r, t = h - r;
+    return 2 * Math.hypot(a, t) * Math.sin(Math.PI / n - Math.atan2(t, a)) - 2 * r;
+  }
+  function ringBox(R, n, b) {
+    if (ringGap(R, n, b) >= MIN_GAP) return b;
+    let lo = 0, hi = b;
+    for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (ringGap(R, n, m) >= MIN_GAP) lo = m; else hi = m; }
+    return lo;
+  }
+  const ringFit = (R, n) => ringBox(R, n, 2 * Math.PI * R / n);
   function rrPath(x, y, w, h, r) {
     ctx.beginPath();
     ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.arcTo(x + w, y, x + w, y + r, r);
@@ -662,6 +685,7 @@ button:focus-visible{outline:2px solid var(--pulse);outline-offset:2px}
   // colour, whatever was there.
   const GHOST = 0.15, GHOST_ALPHA = 0.3;                 // a dot's radius as a share of a block; how strongly it is drawn
   function drawRing(cx, cy, R, n, s, blocks, back, flash) {
+    s = ringBox(R, n, s);
     if (flash) {
       for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + i / n * TAU; ringCell(cx + R * Math.cos(a), cy + R * Math.sin(a), s, a - Math.PI / 2, 0, 0, 1); }
       return;
@@ -692,7 +716,7 @@ button:focus-visible{outline:2px solid var(--pulse);outline-offset:2px}
   // Sixty squares of sand, simulated once for a whole minute and replayed against the clock.
   // Each bulb is SHW columns either side of centre and SROWS rows deep. Row 0 is at the neck; rows widen
   // by one column a side until they reach the chamber, then stay 2 * SHW + 1 wide. Ten rows hold 70
-  // squares, which leaves the top row free so the frame label never sits over sand.
+  // squares, more than the sixty.
   const SHW = 4, SROWS = 10, SSTEP = 0.1, SROLL = 0.13, SLEAD = 0.13;   // SLEAD: head start the falling square gets before the sand above follows   // seconds per settling step in the top, per tumble in the bottom
   const sandValid = (r, c) => r >= 0 && r < SROWS && Math.abs(c) <= Math.min(r, SHW);
   const sandKey = (r, c) => r * 64 + c + 32;
@@ -760,25 +784,16 @@ button:focus-visible{outline:2px solid var(--pulse);outline-offset:2px}
     for (let i = 0; i < n; i++) { const q = pts[(i + 1) % n]; ctx.arcTo(pts[i][0], pts[i][1], q[0], q[1], radii[i]); }
     ctx.closePath();
   }
-  // A frame label set level into a frame's top edge at (x, y)
-  function edgeLabel(x, y, text, strong, A, fs) {
-    if (fs < 6.5 || A <= 0.01) return;
-    ctx.save();
-    ctx.font = `500 ${fs}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const tw = ctx.measureText(text).width;
-    ctx.globalAlpha = A; ctx.fillStyle = C.bg; ctx.fillRect(x - tw / 2 - 4, y - fs * 0.62, tw + 8, fs * 1.24);
-    ctx.fillStyle = strong ? C.ink : C.muted; ctx.fillText(text, x, y + 0.5);
-    ctx.restore();
-  }
-  // The hourglass is the Seconds frame, and its outline carries the label.
+  // The hourglass holds the seconds, its outline drawn dark at the frame's weight as the centre of the picture.
   // time: seconds into the minute in progress. One square drops each second; in second 59 the glass
   // turns over, ready for the next minute. opt, for a timer:
   //   last    this is the timer's final minute, so the glass does not turn over at the end of it
   //   frozen  nothing is running: the sand sits where it is, with no square in the now colour
   //   done    the timer has run out: every square has fallen
-  function drawHourglass(cx, cy, room, time, A, strong, opt) {
+  function drawHourglass(cx, cy, room, time, A, opt) {
     // The glass is derived from the sand and nothing in it is tuned by eye.
-    //   - A square fills BOXK of its cell, so two squares sit 1 - BOXK of a cell apart.
+    //   - The glass's room sets the cell, and the squares take what CLOSE_GAP leaves of it (BOXK, at most
+    //     the 0.8 every box has). The two depend on each other, so they are settled together below.
     //   - The glass keeps one clearance from the sand everywhere, twice that gap: along the chamber
     //     walls, at the flat ends and beside the slopes.
     //   - Each bulb's rows step out one cell per row from the neck, so the slopes run at 45 degrees.
@@ -787,11 +802,18 @@ button:focus-visible{outline:2px solid var(--pulse);outline-offset:2px}
     //   - Every bend has one radius: a square's own corner radius plus the clearance. A corner or a
     //     shoulder therefore curves round the square that sits in it about the centre of that
     //     square's own rounded corner.
-    const BOXK = 0.8, NECKK = 0.6, CLEARK = 2 * (1 - BOXK), CORNERK = 0.15;   // CORNERK: a square's corner radius, in cells (as PATHS.box)
-    const edgeK = (1 - BOXK) / 2;                                             // from a cell's edge to its square's
-    const wallK = SHW + BOXK / 2 + CLEARK, endK = NECKK / 2 + SROWS - edgeK + CLEARK;
+    const NECKK = 0.6;
+    let BOXK = 0.8, CLEARK, CORNERK, edgeK, wallK, endK, cs;
+    const measure = () => {
+      CLEARK = 2 * (1 - BOXK); CORNERK = 0.15 / 0.8 * BOXK;                 // CORNERK: a square's corner radius, in cells (PATHS.box's, scaled to the square)
+      edgeK = (1 - BOXK) / 2;                                               // from a cell's edge to its square's
+      wallK = SHW + BOXK / 2 + CLEARK; endK = NECKK / 2 + SROWS - edgeK + CLEARK;
+      cs = room / Math.hypot(wallK, endK);
+    };
+    for (let i = 0; i < 8; i++) { measure(); BOXK = Math.max(0.3, Math.min(0.8, (cs - CLOSE_GAP - BOX_LW) / cs)); }
+    measure();
     const waistK = BOXK / 2 - (NECKK / 2 + edgeK) - 2 * CORNERK + (CLEARK + CORNERK) * Math.SQRT2;
-    const cs = room / Math.hypot(wallK, endK), s = cs * BOXK;
+    const s = cs * BOXK;
     if (s < 1.2) return;
     const neck = NECKK * cs;
     const k = Math.min(59, Math.floor(time)), u = time - k;
@@ -804,8 +826,6 @@ button:focus-visible{outline:2px solid var(--pulse);outline-offset:2px}
     const still = !motionOn(), last = !!(opt && opt.last);
     const flip = k === 59 && !still && !last ? clamp01((u - 0.3) / 0.7) : 0, turn = easeInOut(flip);
     const xs = wallK * cs, yt = endK * cs, xw = waistK * cs, ys = xs - xw;
-    // The label keeps its place at the top and steps aside while the glass turns
-    const label = () => edgeLabel(cx, cy - yt, 'Seconds', strong > 0.5, A * Math.max(0, 1 - 4 * Math.min(flip, 1 - flip)), Math.min(11, cs * 1.3));
     ctx.save();
     ctx.translate(cx, cy); ctx.rotate(Math.PI * turn);
 
@@ -814,8 +834,7 @@ button:focus-visible{outline:2px solid var(--pulse);outline-offset:2px}
     roundedPath([[-xs, -yt], [xs, -yt], [xs, -ys], [xw, 0], [xs, ys], [xs, yt], [-xs, yt], [-xs, ys], [-xw, 0], [-xs, -ys]],
       new Array(10).fill(rb));
     ctx.lineJoin = 'round';
-    ctx.globalAlpha = A; ctx.lineWidth = 1; ctx.strokeStyle = C.line; ctx.stroke();
-    if (strong > 0.01) { ctx.globalAlpha = A * strong; ctx.lineWidth = 1.25; ctx.strokeStyle = C.ink; ctx.stroke(); }
+    ctx.globalAlpha = A; ctx.lineWidth = FRAME_LW; ctx.strokeStyle = C.ink; ctx.stroke();
 
     if (opt && (opt.frozen || opt.done)) {
       if (opt.done) for (const d of SAND.drops) square(...botXY(...d.rest), !!opt.lit, opt.lit ? 0 : 1);   // lit: the countdown's end is blinking, and the sand with it
@@ -829,7 +848,6 @@ button:focus-visible{outline:2px solid var(--pulse);outline-offset:2px}
         for (let j = 0; j < k; j++) square(...botXY(...SAND.drops[j].rest), false, 1);
       }
       ctx.restore();
-      label();
       return;
     }
 
@@ -850,7 +868,6 @@ button:focus-visible{outline:2px solid var(--pulse);outline-offset:2px}
       // at the end of the minute the full glass fades in at the top as the pile fades out
       if (swap > 0) for (const q of SAND.seconds[0].start) square(...topXY(q.r, q.c), false, 0, 1, 1, 0, swap);
       ctx.restore();
-      label();
       return;
     }
 
@@ -905,7 +922,6 @@ button:focus-visible{outline:2px solid var(--pulse);outline-offset:2px}
     else if (flip > 0) square(dx, dy, false, pileFill, sx, sy, spin);
     else square(dx, dy, true, clamp01((u - 0.6) / 0.4), sx, sy, spin);
     ctx.restore();
-    label();
   }
 
   // What the rings and the glass show at a moment.
@@ -958,27 +974,23 @@ button:focus-visible{outline:2px solid var(--pulse);outline-offset:2px}
     ctx.clearRect(0, 0, W, H);
     if (W < 10 || H < 10) return;
     const sc = scene(now);
-    const cx = W / 2, cy = H / 2 + 2, D = Math.min(W, H) / 2 - 9, gp = D * 0.052, fs = Math.min(11, gp * 1.4);
-    const circle = r => { ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.globalAlpha = 1; ctx.lineWidth = 1; ctx.strokeStyle = C.line; ctx.stroke(); };
-    let room;
+    const cx = W / 2, cy = H / 2 + 2, D = Math.min(W, H) / 2 - 9, gp = D * 0.052;
+    // One frame, the circle, with nothing inside it but the rings and the glass. Each ring sits g inside the
+    // one around it, and the minutes' size follows from their radius.
+    ctx.beginPath(); ctx.arc(cx, cy, D, 0, TAU); ctx.globalAlpha = 1; ctx.lineWidth = FRAME_LW; ctx.strokeStyle = C.line; ctx.stroke();
+    const g = D * 0.062;
+    let Rout = D - gp;                                    // the outer edge of the outermost ring
     if (sc.hours) {
       const fH = 0.76;                                    // hour cell size as a share of the largest that fits
-      const Rh = (D - gp) / (1 + fH * K24 / 2), sH = fH * K24 * Rh;
-      const R1 = Rh - sH / 2 - gp;                        // the Minutes frame
-      room = D * 0.585;                                   // room for the hourglass
-      const Rm = (R1 + room) / 2, sM = Math.min(K60 * Rm, R1 - room - 2 * gp);
-      circle(D); drawRing(cx, cy, Rh, 24, sH, sc.hours, sc.back, sc.flash);
-      circle(R1); drawRing(cx, cy, Rm, 60, sM, sc.mins, sc.back, sc.flash);
-      edgeLabel(cx, cy - D, 'Hours', false, 1, Math.min(fs, D * 0.11));
-      edgeLabel(cx, cy - R1, 'Minutes', false, 1, Math.min(fs, R1 * 0.11));
-    } else {
-      // no hours to show: the minutes take the outer ring and the glass grows into the room that leaves
-      const Rm = (D - gp) / (1 + K60 / 2), sM = K60 * Rm;
-      room = Rm - sM / 2 - gp * 1.3;
-      circle(D); drawRing(cx, cy, Rm, 60, sM, sc.mins, sc.back, sc.flash);
-      edgeLabel(cx, cy - D, 'Minutes', false, 1, Math.min(fs, D * 0.11));
+      const Rh = Rout / (1 + fH * K24 / 2), sH = fH * K24 * Rh;
+      drawRing(cx, cy, Rh, 24, sH, sc.hours, sc.back, sc.flash);
+      Rout = Rh - sH / 2 - g;
     }
-    drawHourglass(cx, cy, room, sc.glass.time, 1, 1, sc.glass);
+    // with no hours to show, the minutes take the outer ring and the glass grows into the room that leaves
+    let Rm = Rout, sM = 0;
+    for (let i = 0; i < 8; i++) { sM = ringFit(Rm, 60); Rm = Rout - sM / 2; }
+    drawRing(cx, cy, Rm, 60, sM, sc.mins, sc.back, sc.flash);
+    drawHourglass(cx, cy, Rm - sM / 2 - g, sc.glass.time, 1, sc.glass);
   }
 
   /* ---------- drawing ---------- */
@@ -1016,12 +1028,12 @@ button:focus-visible{outline:2px solid var(--pulse);outline-offset:2px}
     }
     if (sh === 'cross' && f > 0) {
       ctx.save();
-      ctx.lineCap = 'round'; ctx.lineWidth = Math.max(0.17, 1.6 / scale);
+      ctx.lineCap = 'round'; ctx.lineWidth = Math.max(0.128, 1.2 / scale);   // the X is drawn in proportion to its box
       ctx.strokeStyle = col;
       if (still || (fade && !isCur)) { ctx.globalAlpha = alpha * f; drawX(0, 0, 1, 1, 1); } else drawX(0, 0, 1, 1, f);
       ctx.restore();
     }
-    ctx.lineWidth = Math.max(1, size * 0.075) / scale;
+    ctx.lineWidth = BOX_LW / scale;
     ctx.lineJoin = 'round';
     ctx.strokeStyle = col;
     if (pulse > 0.03) { ctx.shadowColor = C.pulse; ctx.shadowBlur = pulse * Math.min(20, size * 0.7) * dpr; }
