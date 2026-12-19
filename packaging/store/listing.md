@@ -21,7 +21,7 @@ The full description says that when time is up a timer can blink, vibrate, sound
 | Asset | Play's requirement | File |
 |---|---|---|
 | App icon | 512 × 512 PNG | `public/icons/icon-512.png`, drawn by `make-icon.cjs` |
-| Feature graphic | 1024 × 500 PNG or JPEG | `feature-graphic.png` |
+| Feature graphic | 1024 × 500 PNG or JPEG | `feature-graphic.png`, drawn by `make-feature-graphic.mjs` from `feature-graphic.html`, the title and short description in `text/` and the app's picture of a running countdown. The listing workflow draws it before every send, so it is not kept in the repo |
 | Phone screenshots | 2 to 8, 9:16, at least 1080 px on the short side | The six in `screenshots/` (1080 × 1920), in this order: 1 a 25-minute countdown with a square of sand in mid-fall, red, light; 2 three timer widgets on a home screen (red, blue with its hours ring, and orange run out and blinking), light; 3 a timer of an hour and a half with its hours ring, blue, dark; 4 a countdown that has run out, blinking with every ring and the sand lit, orange, dark; 5 counting up past an hour, green, light; 6 the settings open: the eight colours, the alarm's three switches and the typefaces, cyan, light |
 
 Each screenshot uses a different now colour, so the listing shows that there is a choice; the first keeps the default red. `make-assets.cjs` takes 1 and 3 to 6 from the app with the clock stood still at set moments, so they come out the same on every run.
