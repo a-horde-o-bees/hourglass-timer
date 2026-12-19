@@ -67,17 +67,7 @@ const at = (page, ms) => page.evaluate(t => new Promise(done => { window.__t = t
     await page.screenshot({ path: path.join(OUT, '2-widgets.png') });
     await ctx.close();
   }
-  // The feature graphic's picture is the app's own, taken from a running countdown
-  const app = await open(browser, { width: 405, height: 720 }, 3, 'dark', running(1500, 8 * 60 + 52, 'red'));
-  await at(app, 1600);
-  const picture = await app.locator('#cv').evaluate(cv => cv.toDataURL('image/png'));
-  await app.context().close();
-  const ctx = await browser.newContext({ viewport: { width: 1024, height: 500 }, deviceScaleFactor: 1 });
-  const page = await ctx.newPage();
-  await page.goto('file://' + path.join(__dirname, 'feature-graphic.html'));
-  await page.evaluate(src => new Promise(done => { const img = document.getElementById('picture'); img.onload = done; img.src = src; }), picture);
-  await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(300);
-  await page.screenshot({ path: path.join(__dirname, 'feature-graphic.png') });
   await browser.close();
+  await (await import('./make-feature-graphic.mjs')).makeFeatureGraphic();
   console.log('Wrote', SHOTS.length + 1, 'screenshots and the feature graphic.');
 })();

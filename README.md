@@ -112,7 +112,7 @@ Work happens on a branch. Nothing reaches anyone until it is pushed to `main`, a
 | What changed | What runs | Where it ends up |
 |---|---|---|
 | The app itself (`public/`, the Worker) | Cloudflare builds and deploys the site | The live site, within a minute. The installed Android app is a shell round the site, so it picks the change up by itself, usually on its second opening, since the first still shows the saved copy |
-| The store listing (`packaging/store/text/`, the screenshots, the banner, the icon) | `.github/workflows/play-listing.yml` | The app's page on Google Play |
+| The store listing (`packaging/store/text/`, the screenshots, the banner's page and script, the icon) | `.github/workflows/play-listing.yml` | The app's page on Google Play |
 | The Android package (`packaging/android-twa/`, READMEs aside): widgets, the alarm, launcher icon, splash colours, name | `.github/workflows/android-release.yml` checks the version is new, builds the bundle, signs it and uploads it | Play's internal testing track |
 
 **The two Play routes are not open yet.** They need the app to exist in Play Console and three secrets in this repo, which are steps for the owner, listed in [`packaging/android-twa/README.md`](packaging/android-twa/README.md) under "Steps the owner does once". Until then both workflows run, do nothing, and say which secrets are missing.
