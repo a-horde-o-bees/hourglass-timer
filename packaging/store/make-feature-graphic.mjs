@@ -8,11 +8,12 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { serve, launch } from '../../test/browser.mjs';
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
-const NOW = new Date('2026-11-27T10:15:00Z');
-// a 25:00 countdown 8:52 in, drawn 1.6 s later
-const SAVED = { dur: 1500, countUp: false, colour: 'red', run: { up: false, total: 1500, base: 532000, since: +NOW, done: false } };
+// A 55:00 countdown 8:52 in, drawn AT ms later: the minute in progress shows in the now colour on the left of the
+// ring, and the square of sand in the now colour is in mid-fall between the neck and the pile
+const NOW = new Date('2026-11-27T10:15:00Z'), AT = 1160;
+const SAVED = { dur: 3300, countUp: false, colour: 'red', run: { up: false, total: 3300, base: 532000, since: +NOW, done: false } };
 
-export async function makeFeatureGraphic(out = path.join(DIR, 'feature-graphic.png')) {
+export async function makeFeatureGraphic(out = path.join(DIR, 'feature-graphic.png'), at = AT) {
   const text = name => fs.readFileSync(path.join(DIR, 'text', name), 'utf8').trim();
   const [title, tagline] = [text('title.txt'), text('short-description.txt')];
   const server = await serve(), browser = await launch();
@@ -25,7 +26,7 @@ export async function makeFeatureGraphic(out = path.join(DIR, 'feature-graphic.p
     await page.goto(server.url);
     await page.evaluate(() => document.fonts.ready);
     await page.clock.pauseAt(new Date(+NOW + 1000));
-    await page.clock.runFor(600);
+    await page.clock.runFor(at - 1000);
     const picture = await page.locator('#cv').evaluate(cv => cv.toDataURL('image/png'));
     await app.close();
 
